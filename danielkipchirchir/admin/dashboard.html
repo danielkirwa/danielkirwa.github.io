@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Dashboard</title>
+
+<link rel="stylesheet" href="../css/dashboard.css">
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <h2>DK CMS</h2>
+
+    <a href="dashboard.html">🏠 Dashboard</a>
+
+    <a href="about.html">👤 About</a>
+
+    <a href="services.html">💼 Services</a>
+
+    <a href="education.html">🎓 Education</a>
+
+    <a href="achievements.html">🏆 Achievements</a>
+
+    <a href="gallery.html">📸 Gallery</a>
+
+    <a href="downloads.html">📄 Downloads</a>
+
+    <a href="testimonials.html">💬 Testimonials</a>
+
+    <a href="messages.html">📬 Messages</a>
+
+    <a href="settings.html">⚙ Settings</a>
+
+</div>
+
+<div class="main">
+
+<div class="topbar">
+
+<h1>Dashboard</h1>
+
+<button onclick="logout()">Logout</button>
+
+</div>
+
+<div class="cards">
+
+<div class="card">
+
+<h3>Education</h3>
+
+<h1 id="eduCount">0</h1>
+
+</div>
+
+<div class="card">
+
+<h3>Achievements</h3>
+
+<h1 id="achCount">0</h1>
+
+</div>
+
+<div class="card">
+
+<h3>Gallery</h3>
+
+<h1 id="galleryCount">0</h1>
+
+</div>
+
+<div class="card">
+
+<h3>Downloads</h3>
+
+<h1 id="downloadCount">0</h1>
+
+</div>
+
+<div class="card">
+
+<h3>Services</h3>
+
+<h1 id="serviceCount">0</h1>
+
+</div>
+
+<div class="card">
+
+<h3>Messages</h3>
+
+<h1 id="messageCount">0</h1>
+
+</div>
+
+</div>
+
+<div class="recent">
+
+<h2>Quick Actions</h2>
+
+<button onclick="location='education.html'">
+➕ Add Education
+</button>
+
+<button onclick="location='achievements.html'">
+🏆 Add Achievement
+</button>
+
+<button onclick="location='gallery.html'">
+📸 Upload Gallery
+</button>
+
+<button onclick="location='downloads.html'">
+📄 Upload PDF
+</button>
+
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script src="../firebase/config.js"></script>
+
+<script src="../js/dashboard.js"></script>
+
+</body>
+</html>

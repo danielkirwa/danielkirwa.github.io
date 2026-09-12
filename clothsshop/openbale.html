@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Open Bale</title>
+
+    <link rel="stylesheet" href="css/dashboard2.css">
+    <link rel="stylesheet" href="css/openbale.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <i class="fa-solid fa-shirt"></i>
+
+            <h2>Cloths Shop</h2>
+
+        </div>
+
+        <ul class="menu">
+
+            <li>
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-chart-line"></i>
+                    Dashboard
+                </a>
+            </li>
+
+            <li class="active">
+                <a href="bales.html">
+                    <i class="fa-solid fa-box"></i>
+                    Bales
+                </a>
+            </li>
+
+            <li>
+                <a href="#">
+                    <i class="fa-solid fa-warehouse"></i>
+                    Inventory
+                </a>
+            </li>
+
+            <li>
+                <a href="inventory.html">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Make sale
+                </a>
+            </li>
+
+            <li>
+                <a href="#">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    Reports
+                </a>
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- Main -->
+
+    <main class="main-content">
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>Open Bale</h1>
+
+                <p>Count the number of items inside the bale.</p>
+
+            </div>
+
+            <button
+                class="secondary-btn"
+                onclick="window.location='bales.html'">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+                Back
+
+            </button>
+
+        </div>
+
+        <!-- Bale Details -->
+
+        <div class="details-card">
+
+            <div class="detail">
+
+                <label>Bale Number</label>
+
+                <span id="baleNumber">Loading...</span>
+
+            </div>
+
+            <div class="detail">
+
+                <label>Bale Name</label>
+
+                <span id="baleName">Loading...</span>
+
+            </div>
+
+            <div class="detail">
+
+                <label>Category</label>
+
+                <span id="category">Loading...</span>
+
+            </div>
+
+            <div class="detail">
+
+                <label>Total Cost</label>
+
+                <span id="totalCost">KES 0</span>
+
+            </div>
+
+            <div class="detail">
+
+                <label>Status</label>
+
+                <span id="status">Unopened</span>
+
+            </div>
+
+        </div>
+
+        <!-- Count -->
+
+        <div class="count-card">
+
+            <h2>Open Bale</h2>
+
+            <div class="form-group">
+
+                <label>Number of Pieces</label>
+
+                <input
+                    type="number"
+                    id="pieces"
+                    min="1"
+                    placeholder="Example: 123">
+
+            </div>
+
+            <div class="summary">
+
+                <div>
+
+                    <label>Cost Per Item</label>
+
+                    <h2 id="costPerItem">
+
+                        KES 0.00
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <button
+                id="finishBtn"
+                class="primary-btn">
+
+                <i class="fa-solid fa-box-open"></i>
+
+                Finish Opening Bale
+
+            </button>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- Firebase -->
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="js/config.js"></script>
+<script src="js/openbale.js"></script>
+
+</body>
+
+</html>

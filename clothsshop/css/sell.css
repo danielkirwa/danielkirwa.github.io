@@ -1,0 +1,299 @@
+/* ==========================================
+   SELL PAGE
+========================================== */
+
+.page-header{
+
+    margin-bottom:25px;
+
+}
+
+.page-header h1{
+
+    margin:0;
+    color:#333;
+
+}
+
+.page-header p{
+
+    margin-top:6px;
+    color:#777;
+
+}
+
+/* ==========================================
+   INVENTORY DETAILS
+========================================== */
+
+.details-card{
+
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:20px;
+
+    background:#fff;
+
+    padding:20px;
+
+    border-radius:12px;
+
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+
+    margin-bottom:25px;
+
+}
+
+.detail{
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+.detail label{
+
+    color:#777;
+
+    font-size:14px;
+
+    margin-bottom:8px;
+
+}
+
+.detail span{
+
+    font-size:22px;
+
+    font-weight:bold;
+
+    color:#1EA3FF;
+
+}
+
+/* ==========================================
+   SALE CARD
+========================================== */
+
+.sale-card{
+
+    background:#fff;
+
+    padding:25px;
+
+    border-radius:12px;
+
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+
+}
+
+.sale-card h2{
+
+    margin-top:0;
+
+    margin-bottom:25px;
+
+    color:#333;
+
+}
+
+/* ==========================================
+   FORM
+========================================== */
+
+.form-group{
+
+    margin-bottom:20px;
+
+}
+
+.form-group label{
+
+    display:block;
+
+    margin-bottom:8px;
+
+    font-weight:600;
+
+    color:#555;
+
+}
+
+.form-group input{
+
+    width:100%;
+
+    padding:12px;
+
+    border:1px solid #ddd;
+
+    border-radius:8px;
+
+    outline:none;
+
+    box-sizing:border-box;
+
+    font-size:15px;
+
+}
+
+.form-group input:focus{
+
+    border-color:#1EA3FF;
+
+}
+
+/* ==========================================
+   RADIO
+========================================== */
+
+.radio-group{
+
+    display:flex;
+
+    gap:30px;
+
+    margin-top:10px;
+
+}
+
+.radio-group label{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    cursor:pointer;
+
+    font-weight:600;
+
+}
+
+/* ==========================================
+   SUMMARY
+========================================== */
+
+.summary{
+
+    margin-top:30px;
+
+    border-top:1px solid #eee;
+
+    padding-top:20px;
+
+}
+
+.summary-row{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:14px 0;
+
+    border-bottom:1px solid #f1f1f1;
+
+}
+
+.summary-row span{
+
+    color:#666;
+
+}
+
+.summary-row strong{
+
+    font-size:18px;
+
+}
+
+/* ==========================================
+   STATUS COLORS
+========================================== */
+
+.good{
+
+    color:#00A36C;
+
+    font-weight:bold;
+
+}
+
+.warning{
+
+    color:#FFA500;
+
+    font-weight:bold;
+
+}
+
+.danger{
+
+    color:#DC143C;
+
+    font-weight:bold;
+
+}
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.primary-btn{
+
+    width:100%;
+
+    margin-top:30px;
+
+    background:#1EA3FF;
+
+    color:#fff;
+
+    border:none;
+
+    padding:15px;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    font-size:16px;
+
+    font-weight:bold;
+
+    transition:.3s;
+
+}
+
+.primary-btn:hover{
+
+    background:#0c90f2;
+
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media(max-width:768px){
+
+    .details-card{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .radio-group{
+
+        flex-direction:column;
+
+        gap:15px;
+
+    }
+
+}

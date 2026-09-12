@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bales - Cloths Shop Manager</title>
+    <link rel="stylesheet" type="text/css" href="css/dashboard2.css">
+    <link rel="stylesheet" type="text/css" href="css/bales.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-shirt"></i>
+            <h2>Cloths Shop</h2>
+        </div>
+
+        <ul class="menu">
+
+            <li>
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-chart-line"></i>
+                    Dashboard
+                </a>
+            </li>
+
+            <li class="active">
+                <a href="#">
+                    <i class="fa-solid fa-box"></i>
+                    Bales
+                </a>
+            </li>
+
+            <li>
+                <a href="inventory.html">
+                    <i class="fa-solid fa-warehouse"></i>
+                    Inventory
+                </a>
+            </li>
+
+            <li>
+                <a href="saleshistory.html">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Sales
+                </a>
+            </li>
+
+            <li>
+                <a href="reports.html">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    Reports
+                </a>
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- MAIN -->
+
+    <main class="main-content">
+
+        <!-- TOP -->
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>Bales Management</h1>
+
+                <p>Manage purchased bales</p>
+
+            </div>
+
+            <button id="addBaleBtn" class="primary-btn">
+
+                <i class="fa-solid fa-plus"></i>
+
+                Add Bale
+
+            </button>
+
+        </header>
+
+        <!-- SUMMARY -->
+
+        <section class="cards">
+
+            <div class="card">
+
+                <div class="card-icon revenue">
+                    <i class="fa-solid fa-box"></i>
+                </div>
+
+                <div>
+
+                    <h4>Total Bales</h4>
+
+                    <h2 id="totalBales">0</h2>
+
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <div class="card-icon stock">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                </div>
+
+                <div>
+
+                    <h4>Unopened</h4>
+
+                    <h2 id="unopenedBales">0</h2>
+
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <div class="card-icon profit">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+
+                <div>
+
+                    <h4>Opened</h4>
+
+                    <h2 id="openedBales">0</h2>
+
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <div class="card-icon inventory">
+                    <i class="fa-solid fa-sack-dollar"></i>
+                </div>
+
+                <div>
+
+                    <h4>Total Investment</h4>
+
+                    <h2 id="totalInvestment">KES 0</h2>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FILTERS -->
+
+        <section class="table-toolbar">
+
+            <input
+            type="text"
+            id="searchInput"
+            placeholder="Search bale...">
+
+            <select id="statusFilter">
+
+                <option value="All">All Status</option>
+
+                <option value="Unopened">Unopened</option>
+
+                <option value="Opened">Opened</option>
+
+            </select>
+
+        </section>
+
+        <!-- TABLE -->
+
+        <section class="table-card">
+
+            <table>
+<thead>
+<tr>
+    <th>Bale No</th>
+    <th>Bale Name</th>
+    <th>Category</th>
+    <th>Supplier</th>
+    <th>Total Cost</th>
+    <th>Pieces</th>
+    <th>Status</th>
+    <th>Actions</th>
+</tr>
+</thead>
+
+                <tbody id="baleTable">
+
+                    <tr>
+
+                        <td colspan="7" style="text-align:center;padding:40px;">
+
+                            No bales found.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- ===================== -->
+
+<!-- ADD BALE MODAL -->
+
+<!-- ===================== -->
+<!-- ===========================
+     ADD BALE MODAL
+=========================== -->
+
+<div id="baleModal" class="modal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2>Add New Bale</h2>
+
+            <span id="closeModal">&times;</span>
+
+        </div>
+
+        <div class="modal-body">
+
+            <!-- Bale Number -->
+
+            <div class="form-group">
+
+                <label>Bale Number</label>
+
+                <input
+                    type="text"
+                    id="baleNumber"
+                    placeholder="Auto Generated"
+                    readonly>
+
+            </div>
+
+            <!-- Bale Name -->
+
+            <div class="form-group">
+
+                <label>Bale Name</label>
+
+                <input
+                    type="text"
+                    id="baleName"
+                    placeholder="Example: Household Grade A">
+
+            </div>
+
+            <!-- Category -->
+
+            <div class="form-group">
+
+                <label>Category</label>
+
+                <select id="category">
+
+                    <option value="">Select Category</option>
+                    <option>Household and Mats</option>
+                    <option>Official Blazer Women</option>
+                    <option>Official Blazer Men</option>
+                    <option>Hoodies</option>
+                    <option>Sweaters</option>
+                    <option>Jeans</option>
+                    <option>T-Shirts</option>
+                    <option>Shirts</option>
+                    <option>Dresses</option>
+                    <option>Skirts</option>
+                    <option>Shorts</option>
+                    <option>Kids</option>
+                    <option>Shoes</option>
+                    <option>Bags</option>
+                    <option>Towels</option>
+                    <option>Curtains</option>
+                    <option>Bedsheets</option>
+                    <option>Blankets</option>
+                    <option>Mixed</option>
+                    <option>Denim Mixed</option>
+                    <option>Jeans Hipstar</option>
+                    <option>Jeans Pencil</option>
+                    <option>Jeans Colombo Female</option>
+                    <option>New Dress</option>
+                    <option>New Boxer Men</option>
+                    <option>New Boxer Cotton</option>
+                    <option>New Boxer Shorts</option>
+                    <option>New Boxer Sambusa</option>
+                    <option>New Bra Kapir</option>
+                    <option>New Bra Normal</option>
+                    <option>New Bra Sponge</option>
+                    <option>New Bra booster</option>
+                    <option>New panti simless</option>
+                    <option>New panti cotton</option>
+                    <option>New panti Floral</option>
+                    <option>New panti short pant</option>
+                    <option>New panti thong</option>
+                    <option>New panti high waist</option>
+                    <option>New panti biker</option>
+                    <option>New Shirt Official plain Long</option>
+                    <option>New Shirt Official Floral Long</option>
+                    <option>New Shirt Official plain Short</option>
+                    <option>New Shirt Official Floral Short</option>
+                    <option>New Shirt Official Cotton Long</option>
+                    <option>New Shirt Official Cotton Short</option>
+                    <option>New Shirt Official Silk Long</option>
+                    <option>New Shirt Official Silk Short</option>
+                    <option>New T-shirt Plain</option>
+                    <option>Belt</option>
+                    <option>New Cape</option>
+
+                </select>
+
+            </div>
+
+            <!-- Supplier -->
+
+            <div class="form-group">
+
+                <label>Supplier</label>
+
+                <input
+                    type="text"
+                    id="supplier"
+                    placeholder="Supplier Name">
+
+            </div>
+
+            <!-- Purchase Price -->
+
+            <div class="form-group">
+
+                <label>Purchase Price (KES)</label>
+
+                <input
+                    type="number"
+                    id="purchasePrice"
+                    min="0">
+
+            </div>
+
+            <!-- Transport -->
+
+            <div class="form-group">
+
+                <label>Transport Cost (KES)</label>
+
+                <input
+                    type="number"
+                    id="transportCost"
+                    value="0"
+                    min="0">
+
+            </div>
+
+            <!-- Other -->
+
+            <div class="form-group">
+
+                <label>Other Expenses (KES)</label>
+
+                <input
+                    type="number"
+                    id="otherExpenses"
+                    value="0"
+                    min="0">
+
+            </div>
+
+            <!-- Purchase Date -->
+
+            <div class="form-group">
+
+                <label>Purchase Date</label>
+
+                <input
+                    type="date"
+                    id="purchaseDate">
+
+            </div>
+
+            <!-- Notes -->
+
+            <div class="form-group">
+
+                <label>Notes</label>
+
+                <textarea
+                    id="notes"
+                    rows="3"
+                    placeholder="Optional"></textarea>
+
+            </div>
+
+            <!-- Total Cost -->
+
+            <div class="form-group">
+
+                <label>Total Cost</label>
+
+                <input
+                    type="text"
+                    id="totalCost"
+                    value="KES 0"
+                    readonly>
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button
+                id="cancelBtn"
+                class="secondary-btn">
+
+                Cancel
+
+            </button>
+
+            <button
+                id="saveBaleBtn"
+                class="primary-btn">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                Save Bale
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+<script src="js/config.js"></script>
+<script src="js/bales.js"></script>
+</body>
+</html>

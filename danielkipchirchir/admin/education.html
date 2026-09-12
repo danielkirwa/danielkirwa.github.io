@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Education Manager</title>
+
+<link rel="stylesheet" href="../css/dashboard.css">
+<link rel="stylesheet" href="../css/education.css">
+
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+    <h2>DK CMS</h2>
+
+    <a href="dashboard.html">🏠 Dashboard</a>
+
+    <a href="about.html">👤 About</a>
+
+    <a href="services.html">💼 Services</a>
+
+    <a href="education.html" class="active">🎓 Education</a>
+
+    <a href="achievements.html">🏆 Achievements</a>
+
+    <a href="gallery.html">📸 Gallery</a>
+
+    <a href="downloads.html">📄 Downloads</a>
+
+    <a href="messages.html">📬 Messages</a>
+
+    <a href="settings.html">⚙ Settings</a>
+
+    <a href="#" onclick="logout()">🚪 Logout</a>
+
+</div>
+
+<div class="main">
+
+    <div class="topbar">
+
+        <h1>🎓 Education Manager</h1>
+
+    </div>
+
+    <!-- Form goes here -->
+<!-- ================= Education Form ================= -->
+
+<div class="form-card">
+
+    <h2 id="formTitle">Add Education</h2>
+
+    <form id="educationForm">
+
+        <input type="hidden" id="educationId">
+
+        <div class="grid">
+
+            <div class="form-group">
+                <label>Institution Name</label>
+                <input type="text" id="institution" required>
+            </div>
+
+            <div class="form-group">
+                <label>Qualification</label>
+                <input type="text" id="qualification" required>
+            </div>
+
+            <div class="form-group">
+                <label>Course</label>
+                <input type="text" id="course" required>
+            </div>
+
+            <div class="form-group">
+                <label>Specialization</label>
+                <input type="text" id="specialization">
+            </div>
+
+            <div class="form-group">
+                <label>Start Year</label>
+                <input type="number" id="startYear" required>
+            </div>
+
+            <div class="form-group">
+                <label>End Year</label>
+                <input type="number" id="endYear">
+            </div>
+
+            <div class="form-group">
+                <label>Grade / GPA</label>
+                <input type="text" id="grade">
+            </div>
+
+            <div class="form-group">
+                <label>Status</label>
+
+                <select id="status">
+
+                    <option value="Current">Current</option>
+
+                    <option value="Completed">Completed</option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+                <label>Country</label>
+                <input type="text" id="country">
+            </div>
+
+            <div class="form-group">
+                <label>City</label>
+                <input type="text" id="city">
+            </div>
+
+            <div class="form-group">
+                <label>Institution Website</label>
+                <input type="url" id="website">
+            </div>
+
+            <div class="form-group">
+                <label>Display Order</label>
+                <input type="number" id="displayOrder" value="1">
+            </div>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Description</label>
+
+            <textarea
+                id="description"
+                rows="5"></textarea>
+
+        </div>
+
+        <div class="grid">
+
+            <div class="form-group">
+
+                <label>Institution Logo</label>
+
+                <input
+                    type="file"
+                    id="logo"
+                    accept="image/*">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Certificate PDF</label>
+
+                <input
+                    type="file"
+                    id="pdf"
+                    accept=".pdf">
+
+            </div>
+
+        </div>
+
+        <div class="buttons">
+
+            <button
+                id="saveEducationBtn"
+                type="submit">
+
+                💾 Save Education
+
+            </button>
+
+            <button
+                id="clearEducationBtn"
+                type="reset">
+
+                🔄 Clear Form
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+    <!-- Records go here -->
+
+    <!-- ================= Education Records ================= -->
+
+<hr>
+
+<div class="records-section">
+
+    <div class="records-header">
+
+        <h2>Education Records</h2>
+
+        <div class="toolbar">
+
+            <input
+                type="text"
+                id="searchEducation"
+                placeholder="🔍 Search Institution...">
+
+            <select id="sortEducation">
+
+                <option value="Newest">Newest First</option>
+
+                <option value="Oldest">Oldest First</option>
+
+                <option value="Current">Current</option>
+
+                <option value="Completed">Completed</option>
+
+                <option value="A-Z">Institution (A-Z)</option>
+
+                <option value="Z-A">Institution (Z-A)</option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+    <div id="educationList">
+
+        <!-- Sample Card -->
+
+        <div class="education-card">
+
+            <div class="card-header">
+
+                <h3>BSc Information Technology</h3>
+
+                <span class="status completed">
+
+                    Completed
+
+                </span>
+
+            </div>
+
+            <p><strong>Institution:</strong> University of Nairobi</p>
+
+            <p><strong>Course:</strong> Information Technology</p>
+
+            <p><strong>Duration:</strong> 2020 - 2024</p>
+
+            <p><strong>Country:</strong> Kenya</p>
+
+            <p><strong>Grade:</strong> Second Class Honours</p>
+
+            <p class="description">
+
+                Four-year undergraduate degree in Information
+                Technology with emphasis on Software Development,
+                Networking and Database Systems.
+
+            </p>
+
+            <div class="card-actions">
+
+                <button class="view-btn">
+
+                    👁 View
+
+                </button>
+
+                <button class="edit-btn">
+
+                    ✏ Edit
+
+                </button>
+
+                <button class="delete-btn">
+
+                    🗑 Delete
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- Firebase records will appear here -->
+
+    </div>
+
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+
+<script src="../js/config.js"></script>
+<script src="../js/education.js"></script>
+
+</body>
+</html>

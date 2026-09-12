@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloths Shop Manager</title>
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/dashboard2.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="container">
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-shirt"></i>
+            <h2>Cloths Shop</h2>
+        </div>
+        <ul class="menu">
+            <li class="active">
+                <a href="#">
+                    <i class="fa-solid fa-chart-line"></i>
+                    Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="bales.html">
+                    <i class="fa-solid fa-box"></i>
+                    Bales
+                </a>
+            </li>
+            <li>
+                <a href="inventory.html">
+                    <i class="fa-solid fa-warehouse"></i>
+                    Inventory
+                </a>
+            </li>
+            <li>
+                <a href="sell.html">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Sales
+                </a>
+            </li>
+            <li>
+                <a href="reports.html">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    Reports
+                </a>
+            </li>
+
+        </ul>
+    </aside>
+    <!-- ================= MAIN ================= -->
+    <main class="main-content">
+        <!-- HEADER -->
+        <header class="topbar">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome back 👋</p>
+            </div>
+            <div class="top-buttons">
+                <button class="primary-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    Add Bale
+                </button>
+            </div>
+        </header>
+        <!-- ================= SUMMARY CARDS ================= -->
+        <section class="cards">
+            <div class="card revenue">
+                <div class="card-icon">
+                    <i class="fa-solid fa-sack-dollar"></i>
+                </div>
+                <div>
+                    <h4>Today's Revenue</h4>
+                    <h2 id="todayRevenue">KES 0</h2>
+                </div>
+            </div>
+            <div class="card profit">
+
+                <div class="card-icon">
+                    <i class="fa-solid fa-money-bill-trend-up"></i>
+                </div>
+
+                <div>
+                    <h4>Today's Profit</h4>
+                    <h2 id="todayProfit">KES 0</h2>
+                </div>
+
+            </div>
+            <div class="card sold">
+                <div class="card-icon">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                </div>
+                <div>
+                    <h4>Items Sold</h4>
+                    <h2 id="itemsSold">0</h2>
+                </div>
+            </div>
+            <div class="card stock">
+                <div class="card-icon">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+                <div>
+                    <h4>Items Remaining</h4>
+                    <h2 id="itemsRemaining">0</h2>
+                </div>
+            </div>
+            <div class="card inventory">
+                <div class="card-icon">
+                    <i class="fa-solid fa-warehouse"></i>
+                </div>
+                <div>
+                    <h4>Inventory Value</h4>
+                    <h2 id="inventoryValue">KES 0</h2>
+                </div>
+            </div>
+            <div class="card invested">
+                <div class="card-icon">
+                    <i class="fa-solid fa-box"></i>
+                </div>
+                <div>
+                    <h4>Unopened Bales</h4>
+                    <h2 id="cashInvested">KES 0</h2>
+                </div>
+            </div>
+            <div class="card business">
+                <div class="card-icon">
+                    <i class="fa-solid fa-building"></i>
+                </div>
+                <div>
+                    <h4>Business Value</h4>
+                    <h2 id="businessValue">KES 0</h2>
+                </div>
+            </div>
+            <div class="card monthly">
+                <div class="card-icon">
+                    <i class="fa-solid fa-chart-column"></i>
+                </div>
+                <div>
+                    <h4>Monthly Profit</h4>
+                    <h2 id="monthlyProfit">KES 0</h2>
+                </div>
+            </div>
+        </section>
+        <!-- ================= CHARTS ================= -->
+        <section class="charts">
+            <div class="chart-card">
+                <div class="card-header">
+                    <h3>Sales This Week</h3>
+                </div>
+                <canvas id="salesChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <div class="card-header">
+                    <h3>Stock By Category</h3>
+                </div>
+                <canvas id="stockChart"></canvas>
+            </div>
+        </section>
+        <!-- ================= LOWER SECTION ================= -->
+        <section class="bottom-grid">
+            <!-- RECENT ACTIVITY -->
+            <div class="activity">
+                <div class="card-header">
+                    <h3>Recent Activity</h3>
+                </div>
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <i class="fa-solid fa-circle-plus"></i>
+                        <div>
+                            <h4>Added New Bale</h4>
+                            <span>Today 10:00 AM</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <i class="fa-solid fa-box-open"></i>
+                        <div>
+                            <h4>Opened Bale</h4>
+                            <span>Today 11:25 AM</span>
+                        </div>
+                    </div>
+
+                    <div class="activity-item">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <div>
+                            <h4>Sold 3 Hoodies</h4>
+                            <span>Today 12:15 PM</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- LOW STOCK -->
+
+            <div class="low-stock">
+
+                <div class="card-header">
+
+                    <h3>Low Stock Alert</h3>
+
+                </div>
+
+                <div class="stock-item">
+
+                    <span>Official Blazer Women</span>
+
+                    <span class="danger">2 Left</span>
+
+                </div>
+
+                <div class="stock-item">
+
+                    <span>Kids Jackets</span>
+
+                    <span class="danger">4 Left</span>
+
+                </div>
+
+                <div class="stock-item">
+
+                    <span>Household</span>
+
+                    <span class="danger">3 Left</span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ================= QUICK ACTIONS ================= -->
+
+        <section class="quick-actions">
+
+            <button class="action-btn">
+
+                <i class="fa-solid fa-plus"></i>
+
+                <span>Add Bale</span>
+
+            </button>
+
+            <button class="action-btn">
+
+                <i class="fa-solid fa-box-open"></i>
+
+                <span>Open Bale</span>
+
+            </button>
+
+            <button class="action-btn">
+
+                <i class="fa-solid fa-cart-shopping"></i>
+
+                <span>Record Sale</span>
+
+            </button>
+
+            <button class="action-btn">
+
+                <i class="fa-solid fa-warehouse"></i>
+
+                <span>Inventory</span>
+
+            </button>
+
+            <button class="action-btn">
+
+                <i class="fa-solid fa-chart-pie"></i>
+
+                <span>Reports</span>
+
+            </button>
+
+        </section>
+
+    </main>
+
+</div>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/config.js"></script>
+
+</body>
+</html>

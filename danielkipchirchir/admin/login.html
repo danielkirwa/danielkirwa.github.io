@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#0f172a;
+}
+
+.login-card{
+
+    width:360px;
+    padding:30px;
+    border-radius:12px;
+    background:rgba(30,41,59,.92);
+    border:1px solid dodgerblue;
+    box-shadow:
+        0 0 15px rgba(30,144,255,.35),
+        0 0 40px rgba(220,20,60,.18);
+
+
+}
+
+h2{
+
+    text-align:center;
+    margin-bottom:25px;
+    color:#333;
+
+}
+
+input{
+
+    width:100%;
+    padding:13px;
+    margin-bottom:15px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    font-size:15px;
+
+}
+
+button{
+
+    width:100%;
+    padding:13px;
+    border:none;
+    border-radius:8px;
+    background:#000;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+
+}
+
+button:hover{
+
+    background:#0f172a;
+
+}
+
+#error{
+
+    margin-top:15px;
+    color:red;
+    text-align:center;
+
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="login-card">
+
+<h2>Admin Login</h2>
+
+<input type="email" id="email" placeholder="Email">
+
+<input type="password" id="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<div id="error"></div>
+
+</div>
+
+<!-- Firebase -->
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+<script>
+
+const firebaseConfig = {
+
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "XXXXXX",
+  appId: "XXXXXX"
+
+};
+
+firebase.initializeApp(firebaseConfig);
+
+function login(){
+
+    const email=document.getElementById("email").value;
+    const password=document.getElementById("password").value;
+
+    firebase.auth().signInWithEmailAndPassword(email,password)
+
+    .then(()=>{
+
+        window.location="dashboard.html";
+
+    })
+
+    .catch((error)=>{
+
+        document.getElementById("error").innerHTML=error.message;
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>

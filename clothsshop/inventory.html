@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Inventory</title>
+
+    <link rel="stylesheet" href="css/dashboard2.css">
+    <link rel="stylesheet" href="css/inventory.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <i class="fa-solid fa-shirt"></i>
+
+            <h2>Cloths Shop</h2>
+
+        </div>
+
+        <ul class="menu">
+
+            <li>
+
+                <a href="dashboard.html">
+
+                    <i class="fa-solid fa-chart-line"></i>
+
+                    Dashboard
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="bales.html">
+
+                    <i class="fa-solid fa-box"></i>
+
+                    Bales
+
+                </a>
+
+            </li>
+
+            <li class="active">
+
+                <a href="inventory.html">
+
+                    <i class="fa-solid fa-warehouse"></i>
+
+                    Inventory
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="inventory.html">
+
+                    <i class="fa-solid fa-cart-shopping"></i>
+
+                    Make sale
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="#">
+
+                    <i class="fa-solid fa-chart-pie"></i>
+
+                    Reports
+
+                </a>
+
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- Main -->
+
+    <main class="main-content">
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>Inventory</h1>
+
+                <p>Manage all opened bale inventory.</p>
+
+            </div>
+
+        </div>
+
+        <!-- Cards -->
+
+        <div class="cards">
+
+            <div class="card">
+
+                <h3>Inventory Items</h3>
+
+                <h2 id="inventoryItems">0</h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Total Pieces</h3>
+
+                <h2 id="totalPieces">0</h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Inventory Value</h3>
+
+                <h2 id="inventoryValue">KES 0</h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Potential Revenue</h3>
+
+                <h2 id="potentialRevenue">KES 0</h2>
+
+            </div>
+
+        </div>
+
+        <!-- Search -->
+
+        <div class="toolbar">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by category, bale number or inventory number...">
+
+        </div>
+
+        <!-- Inventory Table -->
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+<tr>
+
+    <th>Inventory No</th>
+
+    <th>Bale No</th>
+
+    <th>Category</th>
+
+    <th>Remaining</th>
+
+    <th>Buying Cost</th>
+
+    <th>Target Price</th>
+
+    <th>Potential Profit</th>
+
+    <th>Status</th>
+
+    <th>Actions</th>
+
+</tr>
+
+</thead>
+
+                <tbody id="inventoryTable">
+
+                    <tr>
+
+                        <td colspan="9">
+
+                            Loading inventory...
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- =========================
+     EDIT PRICE MODAL
+========================= -->
+
+<div id="priceModal" class="modal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2>Update Target Price</h2>
+
+            <span id="closeModal">&times;</span>
+
+        </div>
+
+        <div class="modal-body">
+
+            <div class="form-group">
+
+                <label>Inventory Number</label>
+
+                <input
+                    type="text"
+                    id="inventoryNumber"
+                    readonly>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Category</label>
+
+                <input
+                    type="text"
+                    id="category"
+                    readonly>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Buying Cost</label>
+
+                <input
+                    type="text"
+                    id="buyingCost"
+                    readonly>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Target Selling Price</label>
+
+                <input
+                    type="number"
+                    id="sellingPrice"
+                    min="0">
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button
+                id="cancelBtn"
+                class="secondary-btn">
+
+                Cancel
+
+            </button>
+
+            <button
+                id="savePriceBtn"
+                class="primary-btn">
+
+                Save Price
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Firebase -->
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script src="js/config.js"></script>
+
+<script src="js/inventory.js"></script>
+
+</body>
+
+</html>

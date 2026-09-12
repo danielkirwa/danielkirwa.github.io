@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Sell Item</title>
+
+    <link rel="stylesheet" href="css/dashboard2.css">
+    <link rel="stylesheet" href="css/sell.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <i class="fa-solid fa-shirt"></i>
+
+            <h2>Cloths Shop</h2>
+
+        </div>
+
+        <ul class="menu">
+
+            <li>
+
+                <a href="dashboard.html">
+
+                    <i class="fa-solid fa-chart-line"></i>
+
+                    Dashboard
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="bales.html">
+
+                    <i class="fa-solid fa-box"></i>
+
+                    Bales
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="inventory.html">
+
+                    <i class="fa-solid fa-warehouse"></i>
+
+                    Inventory
+
+                </a>
+
+            </li>
+
+            <li class="active">
+
+                <a href="#" >
+
+                    <i class="fa-solid fa-cart-shopping"></i>
+
+                    Make sale
+
+                </a>
+
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- MAIN -->
+
+    <main class="main-content">
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>Sell Inventory</h1>
+
+                <p>Record a customer sale.</p>
+
+            </div>
+
+        </div>
+
+        <!-- Inventory Details -->
+
+<div class="details-card">
+
+    <div class="detail">
+
+        <label>Inventory No</label>
+
+        <span id="inventoryNumber">-</span>
+
+    </div>
+
+    <div class="detail">
+
+        <label>Category</label>
+
+        <span id="category">-</span>
+
+    </div>
+
+    <div class="detail">
+
+        <label>Buying Cost</label>
+
+        <span id="buyingCost">KES 0</span>
+
+    </div>
+
+    <div class="detail">
+
+        <label>Target Price</label>
+
+        <span id="targetPrice">KES 0</span>
+
+    </div>
+
+    <div class="detail">
+
+        <label>Target Profit / Item</label>
+
+        <span id="targetProfit">KES 0</span>
+
+    </div>
+
+    <div class="detail">
+
+        <label>Remaining Stock</label>
+
+        <span id="remaining">0</span>
+
+    </div>
+
+</div>
+        <!-- Sale Card -->
+
+        <div class="sale-card">
+
+            <h2>Sale Details</h2>
+
+            <!-- Sale Type -->
+
+            <div class="form-group">
+
+                <label>Sale Type</label>
+
+                <div class="radio-group">
+
+                    <label>
+
+                        <input
+                            type="radio"
+                            name="saleType"
+                            value="single"
+                            checked>
+
+                        Single Sale
+
+                    </label>
+
+                    <label>
+
+                        <input
+                            type="radio"
+                            name="saleType"
+                            value="bulk">
+
+                        Bulk Sale
+
+                    </label>
+
+                </div>
+
+            </div>
+
+            <!-- Quantity -->
+
+            <div class="form-group">
+
+                <label>Quantity</label>
+
+                <input
+                    type="number"
+                    id="quantity"
+                    min="1"
+                    value="1">
+
+            </div>
+
+            <!-- Single -->
+
+            <div
+                class="form-group"
+                id="singleSection">
+
+                <label>Selling Price (Each)</label>
+
+                <input
+                    type="number"
+                    id="sellingPrice">
+
+            </div>
+
+            <!-- Bulk -->
+
+            <div
+                class="form-group"
+                id="bulkSection"
+                style="display:none;">
+
+                <label>Total Customer Paid</label>
+
+                <input
+                    type="number"
+                    id="totalPaid">
+
+            </div>
+
+            <!-- Analysis -->
+
+            <div class="summary">
+
+    <div class="summary-row">
+
+        <span>Average Selling Price</span>
+
+        <strong id="averagePrice">
+
+            KES 0
+
+        </strong>
+
+    </div>
+
+    <div class="summary-row">
+
+        <span>Difference From Target</span>
+
+        <strong id="difference">
+
+            KES 0
+
+        </strong>
+
+    </div>
+
+    <div class="summary-row">
+
+        <span>Total Profit</span>
+
+        <strong id="profit">
+
+            KES 0
+
+        </strong>
+
+    </div>
+
+    <div class="summary-row">
+
+        <span>Status</span>
+
+        <strong id="saleStatus">
+
+            Waiting...
+
+        </strong>
+
+    </div>
+
+</div>
+
+            <button
+                id="completeSaleBtn"
+                class="primary-btn">
+
+                Complete Sale
+
+            </button>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- Firebase -->
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script src="js/config.js"></script>
+<script src="js/sell.js"></script>
+
+</body>
+
+</html>

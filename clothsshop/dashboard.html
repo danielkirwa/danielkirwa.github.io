@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard</title>
+
+    <link rel="stylesheet" href="css/dashboard.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+
+<body>
+       <!-- ========================= -->
+<!-- SIDEBAR -->
+<!-- ========================= -->
+
+<div class="sidebar">
+
+    <h2>Santorini collections</h2>
+
+    <a href="dashboard.html" class="active">
+        <i class="fas fa-gauge"></i>
+        Dashboard
+    </a>
+
+    <a href="bales.html">
+        <i class="fas fa-box"></i>
+        Bales
+    </a>
+
+    <a href="inventory.html">
+        <i class="fas fa-warehouse"></i>
+        Inventory
+    </a>
+
+    <a href="salehistory.html">
+        <i class="fas fa-cart-shopping"></i>
+        Sales History
+    </a>
+
+    <a href="reports.html">
+        <i class="fas fa-chart-line"></i>
+        Reports
+    </a>
+
+</div>
+<div class="main-content">
+
+<div class="dashboard">
+
+    <!-- ========================= -->
+    <!-- HEADER -->
+    <!-- ========================= -->
+
+    <header class="topbar">
+
+        <div>
+
+            <h1>Dashboard</h1>
+
+            <p>Santorini collections</p>
+
+        </div>
+
+        <div class="date">
+
+            <i class="fas fa-calendar-days"></i>
+
+            <span id="todayDate"></span>
+
+        </div>
+
+    </header>
+
+
+    <!-- ========================= -->
+    <!-- TOP CARDS -->
+    <!-- ========================= -->
+
+    <section class="cards">
+
+        <div class="card revenue">
+        <div class="card-icon">
+            <i class="fa-solid fa-sack-dollar" style="color: white;"></i>
+        </div>
+            <h3>Today's Revenue</h3>
+
+            <h2 id="todayRevenue">KES 0</h2>
+
+        </div>
+
+        <div class="card profit">
+            <div class="card-icon">
+            <i class="fas fa-chart-line" style="color: white;"></i>
+        </div>
+            <h3>Today's Profit</h3>
+
+            <h2 id="todayProfit">KES 0</h2>
+
+        </div>
+
+        <div class="card sales">
+            <div class="card-icon">
+            <i class="fas fa-receipt" style="color: white;"></i>
+        </div>
+            <h3>Today's Sales</h3>
+
+            <h2 id="todaySales">0</h2>
+
+        </div>
+
+        <div class="card items">
+            <div class="card-icon">
+            <i class="fas fa-shirt"></i>
+        </div>
+            <h3>Items Sold Today</h3>
+
+            <h2 id="todayItems">0</h2>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================= -->
+    <!-- SECOND ROW -->
+    <!-- ========================= -->
+
+    <section class="cards">
+
+        <div class="card">
+
+            <i class="fas fa-box"></i>
+
+            <h3>Total Bales</h3>
+
+            <h2 id="totalBales">0</h2>
+
+        </div>
+
+        <div class="card">
+
+            <i class="fas fa-box-open"></i>
+
+            <h3>Open Bales</h3>
+
+            <h2 id="openBales">0</h2>
+
+        </div>
+
+        <div class="card">
+
+            <i class="fas fa-warehouse"></i>
+
+            <h3>Inventory Items</h3>
+
+            <h2 id="inventoryItems">0</h2>
+
+        </div>
+
+        <div class="card">
+
+            <i class="fas fa-coins"></i>
+
+            <h3>Inventory Value</h3>
+
+            <h2 id="inventoryValue">KES 0</h2>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================= -->
+    <!-- QUICK ACTIONS -->
+    <!-- ========================= -->
+
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <h2>Quick Actions</h2>
+
+        </div>
+
+        <div class="quick-actions">
+
+            <button onclick="location.href='bales.html'">
+
+                <i class="fas fa-plus"></i>
+
+                Add Bale
+
+            </button>
+
+            <button onclick="location.href='inventory.html'">
+
+                <i class="fas fa-warehouse"></i>
+
+                Inventory
+
+            </button>
+
+            <button onclick="location.href='salehistory.html'">
+
+                <i class="fas fa-clock-rotate-left"></i>
+
+                Sales History
+
+            </button>
+
+            <button onclick="location.href='reports.html'">
+
+                <i class="fas fa-chart-pie"></i>
+
+                Reports
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================= -->
+    <!-- RECENT SALES -->
+    <!-- ========================= -->
+
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <h2>Recent Sales</h2>
+
+        </div>
+
+        <table>
+
+            <thead>
+
+            <tr>
+
+                <th>Sale No</th>
+
+                <th>Category</th>
+
+                <th>Qty</th>
+
+                <th>Paid</th>
+
+                <th>Profit</th>
+
+            </tr>
+
+            </thead>
+
+            <tbody id="recentSales">
+
+                <tr>
+
+                    <td colspan="5">
+
+                        No Sales Yet
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+
+    <!-- ========================= -->
+    <!-- LOW STOCK -->
+    <!-- ========================= -->
+
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <h2>Low Stock Alert</h2>
+
+        </div>
+
+        <table>
+
+            <thead>
+
+            <tr>
+
+                <th>Inventory No</th>
+
+                <th>Category</th>
+
+                <th>Remaining</th>
+
+                <th>Status</th>
+
+            </tr>
+
+            </thead>
+
+            <tbody id="lowStockTable">
+
+                <tr>
+
+                    <td colspan="4">
+
+                        No Low Stock Items
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+</div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<!-- Your firebase-config.js -->
+<script src="js/config.js"></script>
+
+<script src="js/dashboard.js"></script>
+
+</body>
+
+</html>

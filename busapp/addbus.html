@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bus APP</title>
+  <link rel="stylesheet" type="text/css" href="css/landing.css">
+  <link rel="stylesheet" href="css/nav.css">
+  <style>
+    table{
+      width: 100%;
+
+    }
+    thead{
+      background:#222 ;
+      color: white;
+      padding: 6px;
+    }
+    th{
+      padding: 6px;
+    }
+  </style>
+</head>
+<body>
+<header>
+   <img src="assets/logo.png" alt="logo" height="70px">
+    <h1>My bus app</h1>
+</header>
+<div class="navbar">
+  <a href="" class="active">Dashboard</a>
+  <a href="addbus.html">Add Bus</a>
+  <a href="place.html">Add Point</a>
+  <a href="bus.html"> Bus</a>
+</div>
+<div class="main">
+    <div>
+     <label for="">Bus Plate Number :</label>
+     <input type="text" placeholder="UDT 0001K" id="txtbusplate">
+     <label for="">Bus Capacity :</label>
+     <input type="text" placeholder="56" id="txtbuscapacity">
+     <button id="btnaddbus">Add New bus</button>
+    </div>
+ 
+</div>
+
+<br><br>
+<hr>
+    <div>
+    <table  border="1">
+      <thead>
+        <th>Count</th>
+        <th>Plate Number </th>
+        <th>Bus capacity</th>
+        <th>Action</th>
+      </thead>
+      <tbody id="bustable">
+        <tr>
+          <td>1</td>
+        <td>UDT 001K</td>
+        <td>45</td>
+        <td>
+          <button >Update</button>
+          <button class="btn-red">Delete</button>
+          <button class="btn-green">Add route</button>
+        </td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+<footer>
+  <center>
+    busapp &copy; 2026 all rights reserved &trade;
+  </center>
+</footer>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="js/config.js"></script>
+<script src="js/addbus.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+.navbar{
+background: #222;
+padding: 12px 24px;
+}
+.navbar a {
+    color: white;
+    text-decoration: none;
+    padding: 12px 18px;
+    font-weight: bold;
+
+}
+.navbar a:hover{
+    background: #fff;
+    color: #222;
+}
+.navbar a.active{
+    background: #fff;
+    color: #222;
+}
+.btn-green{
+    background: rgb(64, 163, 64);
+}
+.btn-red{
+    background: crimson;
+}

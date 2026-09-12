@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Sales History</title>
+
+    <link rel="stylesheet" href="css/dashboard2.css">
+    <link rel="stylesheet" href="css/salehistory.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ==========================
+         SIDEBAR
+    =========================== -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <i class="fa-solid fa-shirt"></i>
+
+            <h2>Cloths Shop</h2>
+
+        </div>
+
+        <ul class="menu">
+
+            <li>
+
+                <a href="dashboard.html">
+
+                    <i class="fa-solid fa-chart-line"></i>
+
+                    Dashboard
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="bales.html">
+
+                    <i class="fa-solid fa-box"></i>
+
+                    Bales
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="inventory.html">
+
+                    <i class="fa-solid fa-warehouse"></i>
+
+                    Inventory
+
+                </a>
+
+            </li>
+
+            <li class="active">
+
+                <a href="salehistory.html">
+
+                    <i class="fa-solid fa-cash-register"></i>
+
+                    Sales History
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="reports.html">
+
+                    <i class="fa-solid fa-chart-pie"></i>
+
+                    Reports
+
+                </a>
+
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- ==========================
+         MAIN
+    =========================== -->
+
+    <main class="main-content">
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>Sales History</h1>
+
+                <p>View all completed sales.</p>
+
+            </div>
+
+        </div>
+
+        <!-- ==========================
+             DASHBOARD CARDS
+        =========================== -->
+
+        <div class="cards">
+
+            <div class="card">
+
+                <h3>Today's Revenue</h3>
+
+                <h2 id="todayRevenue">
+
+                    KES 0
+
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Today's Profit</h3>
+
+                <h2 id="todayProfit">
+
+                    KES 0
+
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Items Sold Today</h3>
+
+                <h2 id="itemsSold">
+
+                    0
+
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Transactions Today</h3>
+
+                <h2 id="transactions">
+
+                    0
+
+                </h2>
+
+            </div>
+
+        </div>
+
+        <!-- ==========================
+             SEARCH
+        =========================== -->
+
+        <div class="toolbar">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search Sale Number or Category">
+
+        </div>
+
+        <!-- ==========================
+             FILTERS
+        =========================== -->
+
+        <div class="filters">
+
+            <button id="todayFilter" class="filter-btn active">Today</button>
+            <button id="weekFilter" class="filter-btn">This Week</button>
+            <button id="monthFilter" class="filter-btn">This Month</button>
+            <button id="allFilter" class="filter-btn">All</button>
+
+        </div>
+
+        <!-- ==========================
+             TABLE
+        =========================== -->
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                <tr>
+
+                    <th>Sale No</th>
+                    <th>Inventory No</th>
+                    <th>Bale No</th>
+                    <th>Category</th>
+                    <th>Qty</th>
+                    <th>Average Price</th>
+                    <th>Customer Paid</th>
+                    <th>Profit</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+
+                </tr>
+
+                </thead>
+
+                <tbody id="salesTable">
+
+                    <tr>
+
+                        <td colspan="9">
+
+                            Loading Sales...
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- ==========================
+     VIEW SALE MODAL
+========================== -->
+
+<div
+    class="modal"
+    id="viewModal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2>
+
+                Sale Details
+
+            </h2>
+
+            <span id="closeModal">
+
+                &times;
+
+            </span>
+
+        </div>
+
+        <div class="modal-body">
+
+            <div class="view-grid">
+
+                <div>
+
+                    <label>Sale Number</label>
+
+                    <p id="vSaleNumber"></p>
+
+                </div>
+                <div class="detail-row">
+    <span class="detail-label">Inventory Number</span>
+    <p id="vInventoryNumber">-</p>
+</div>
+
+<div class="detail-row">
+    <span class="detail-label">Bale Number</span>
+    <p id="vBaleNumber">-</p>
+</div>
+
+                <div>
+
+                    <label>Category</label>
+
+                    <p id="vCategory"></p>
+
+                </div>
+
+                <div>
+
+                    <label>Quantity</label>
+
+                    <p id="vQuantity"></p>
+
+                </div>
+
+                <div>
+
+                    <label>Sale Type</label>
+
+                    <p id="vSaleType"></p>
+
+                </div>
+
+                <div>
+
+                    <label>Buying Cost</label>
+
+                    <p id="vBuyingCost"></p>
+
+                </div>
+
+                <div>
+
+                    <label>Target Price</label>
+
+                    <p id="vTargetPrice"></p>
+
+                </div>
+
+                <div>
+
+                    <label>Average Price</label>
+
+                    <p id="vAveragePrice"></p>
+
+                </div>
+
+                <div>
+
+                    <label>Customer Paid</label>
+
+                    <p id="vTotalPaid"></p>
+
+                </div>
+
+                <div>
+
+                    <label>Profit</label>
+
+                    <p id="vProfit"></p>
+
+                </div>
+
+                <div>
+
+                    <label>Status</label>
+
+                    <p id="vStatus"></p>
+
+                </div>
+
+                <div>
+
+                    <label>Date</label>
+
+                    <p id="vDate"></p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button
+                id="closeViewBtn"
+                class="secondary-btn">
+
+                Close
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ==========================
+     FIREBASE
+========================== -->
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script src="js/config.js"></script>
+
+<script src="js/salehistory.js"></script>
+
+</body>
+
+</html>

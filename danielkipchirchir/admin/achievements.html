@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Achievements Manager</title>
+
+<link rel="stylesheet" href="../css/education.css">
+<link rel="stylesheet" href="../css/achievements.css">
+
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+    <h2>DK CMS</h2>
+
+    <a href="dashboard.html">🏠 Dashboard</a>
+
+    <a href="about.html">👤 About</a>
+
+    <a href="services.html">💼 Services</a>
+
+    <a href="education.html">🎓 Education</a>
+
+    <a href="achievements.html" class="active">🏆 Achievements</a>
+
+    <a href="gallery.html">📸 Gallery</a>
+
+    <a href="downloads.html">📄 Downloads</a>
+
+    <a href="messages.html">📬 Messages</a>
+
+    <a href="settings.html">⚙ Settings</a>
+
+    <a href="#" onclick="logout()">🚪 Logout</a>
+
+</div>
+
+<!-- Main Content -->
+
+<div class="main">
+
+    <!-- Top Bar -->
+
+    <div class="topbar">
+
+        <h1>🏆 Achievement Manager</h1>
+
+        <button type="button">+ Add Achievement</button>
+
+    </div>
+
+    <!-- Form -->
+
+    <form id="achievementForm">
+
+        <div class="grid">
+
+            <input type="text"
+                   id="title"
+                   placeholder="Achievement Title"
+                   required>
+
+            <input type="text"
+                   id="category"
+                   placeholder="Category">
+
+            <input type="text"
+                   id="organization"
+                   placeholder="Organization">
+
+            <input type="date"
+                   id="date">
+
+            <input type="url"
+                   id="website"
+                   placeholder="Website Link (Optional)">
+
+            <input type="number"
+                   id="displayOrder"
+                   placeholder="Display Order">
+
+        </div>
+
+        <textarea id="description"
+                  placeholder="Achievement Description"></textarea>
+
+        <label>Achievement Image</label>
+
+        <input type="file"
+               id="image"
+               accept="image/*">
+
+        <label>Certificate PDF</label>
+
+        <input type="file"
+               id="pdf"
+               accept=".pdf">
+
+        <select id="status">
+
+            <option value="Published">Published</option>
+
+            <option value="Hidden">Hidden</option>
+
+        </select>
+
+        <div class="buttons">
+
+            <button type="submit">
+
+                💾 Save Achievement
+
+            </button>
+
+            <button type="reset">
+
+                🔄 Clear
+
+            </button>
+
+        </div>
+
+    </form>
+
+    <hr>
+
+    <h2>Achievement Records</h2>
+
+    <input
+        type="text"
+        class="search-box"
+        id="search"
+        placeholder="Search achievements...">
+
+    <div id="achievementList">
+
+        <!-- Sample Card -->
+
+        <div class="education-card">
+
+            <h3>🥇 Innovation Week Winner</h3>
+
+            <p><strong>Category:</strong> Innovation</p>
+
+            <p><strong>Organization:</strong> University</p>
+
+            <p><strong>Date:</strong> 12 June 2026</p>
+
+            <p>
+                Won first place during Innovation Week
+                after presenting an Arduino-based smart
+                agriculture system.
+            </p>
+
+            <div class="actions">
+
+                <button class="edit-btn">
+
+                    ✏ Edit
+
+                </button>
+
+                <button class="delete-btn">
+
+                    🗑 Delete
+
+                </button>
+
+                <button class="view-btn">
+
+                    📄 Certificate
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Firebase -->
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+
+<script src="../firebase/config.js"></script>
+
+<script src="../js/achievements.js"></script>
+
+</body>
+</html>

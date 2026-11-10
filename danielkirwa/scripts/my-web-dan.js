@@ -93,7 +93,7 @@ function updatevisitors(newcount) {
   let visitorscount = "Visitorscountnumber"
     firebase.database().ref('Visitors/' + visitorscount).update({
 
-    CountNumber: newcount+1
+    CountNumber: newcount -51
       }).then(() => {
   // Data saved successfully!
   

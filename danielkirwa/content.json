@@ -1,0 +1,115 @@
+{
+  "profile": {
+    "name": "Daniel Kipchirchir",
+    "shortName": "Daniel.",
+    "roles": ["Software Developer", "Coding Instructor", "IT Lecturer"],
+    "tagline": "I build software and teach people to build it. 8,600+ live coding classes taught to students in 38 countries, plus web, desktop and Android apps shipped.",
+    "location": "Nairobi, Kenya (EAT, UTC+3)",
+    "availability": "Open to remote IT and teaching roles",
+    "email": "danielkipchirchir03@gmail.com",
+    "phone": "+254 791 958 878",
+    "whatsapp": "254791958878",
+    "photo": "assets/img/profile-cutout.png",
+    "aboutPhoto": "assets/img/lab.jpg",
+    "cvUrl": "",
+    "about": "I've been hooked on technology for as long as I can remember. I hold a BSc in Information Technology from Kibabii University and I'm in the final year of my MSc in IT there.\n\nSince 2022 I've taught programming live, one-on-one, at Codingal, where I've worked with more than 1,200 students aged 5 to 18. I also lecture part-time at Kibabii University and tutor IT on Preply. Teaching keeps my fundamentals sharp, and building keeps my teaching real. I write PHP, Java, JavaScript and SQL, and I enjoy turning messy real-world problems into clean, useful systems.",
+    "socials": {
+      "github": "https://github.com/danielkirwa",
+      "linkedin": "https://www.linkedin.com/in/daniel-kipchirchir-a93051197",
+      "codingal": "https://www.codingal.com/@kirwadaniel03/"
+    }
+  },
+  "stats": [
+    { "value": "8,606", "label": "live classes taught" },
+    { "value": "1,241", "label": "students mentored" },
+    { "value": "38", "label": "countries reached" },
+    { "value": "4.8★", "label": "from 3,061 reviews" }
+  ],
+  "services": [
+    { "icon": "teach", "title": "Coding instruction", "text": "Live, project-based lessons in Scratch, Python, web development and AI for kids, teens and adults." },
+    { "icon": "code", "title": "Web & app development", "text": "PHP and JavaScript web systems, Java desktop apps and Android apps backed by MySQL or Firebase." },
+    { "icon": "support", "title": "IT support & systems", "text": "System administration, networking, hardware maintenance and staff support, from my ICT work at Kenya Literature Bureau." }
+  ],
+  "experience": [
+    {
+      "role": "Part-time Lecturer, Information Technology",
+      "org": "Kibabii University",
+      "period": "Dec 2024 – Present",
+      "location": "Kenya · Hybrid",
+      "points": [
+        "Teach undergraduate Information Technology units",
+        "Prepare lectures, practical labs, assignments and exams",
+        "Supervise students on programming projects"
+      ]
+    },
+    {
+      "role": "Certified Coding Instructor",
+      "org": "Codingal",
+      "period": "Nov 2022 – Present",
+      "location": "Remote",
+      "points": [
+        "Delivered 8,606 live one-on-one classes to 1,241 students aged 5–18 in 38 countries",
+        "Rated 4.8/5 from 3,061 reviews, with 99.6% on-time attendance",
+        "Teach coding and AI courses from beginner to advanced level",
+        "Guide students to build their own games, websites and apps, and hold regular progress meetings with parents"
+      ]
+    },
+    {
+      "role": "Online Tutor",
+      "org": "Preply",
+      "period": "Ongoing",
+      "location": "Remote",
+      "points": [
+        "Teach personalised one-on-one lessons in IT and programming to learners worldwide",
+        "Plan lessons around each student's goals and track their progress"
+      ]
+    },
+    {
+      "role": "ICT Attachment",
+      "org": "Kenya Literature Bureau",
+      "period": "Sep 2022 – Dec 2022",
+      "location": "Nairobi",
+      "points": [
+        "Provided technical support to staff and maintained hardware and software",
+        "Supported system administration and kept the office network running",
+        "Set up video conferences and prepared ICT reports"
+      ]
+    }
+  ],
+  "projects": [
+    { "title": "E-Learning Platform", "category": "Web", "description": "Online learning platform built during the pandemic so classes could continue: registration, quizzes and exams, scheduling and an admin module.", "tech": ["PHP", "JavaScript", "MySQL"], "image": "assets/img/elearning.jpg", "link": "", "repo": "https://github.com/danielkirwa/e-learnig-web-app" },
+    { "title": "County Crime Tracker", "category": "Web", "description": "Residents report crime and get alerts. The system analyses past reports to predict the most common crimes and danger zones in the county.", "tech": ["PHP", "MySQL", "Data analysis"], "image": "assets/img/crime-tracker.jpg", "link": "", "repo": "https://github.com/danielkirwa/crime-tracker" },
+    { "title": "Dayans Tech Solutions", "category": "Web", "description": "Business website with services, company profile and customer support channels.", "tech": ["HTML", "CSS", "JavaScript"], "image": "assets/img/dayanstech.jpg", "link": "", "repo": "https://github.com/danielkirwa/dayanstech" },
+    { "title": "Train Ticketing App", "category": "Web", "description": "Book and share train tickets online, follow schedule changes and track your favourite train.", "tech": ["JavaScript", "Firebase"], "image": "assets/img/train-ticket.jpg", "link": "", "repo": "https://github.com/danielkirwa/my-Train-Ticket-app" },
+    { "title": "Student Evidence-Based Verdict", "category": "Desktop", "description": "University disciplinary system that supports fair verdicts based on uploaded evidence, with authentication, student records and an admin module.", "tech": ["Java", "MySQL"], "image": "assets/img/student-verdict.jpg", "link": "", "repo": "https://github.com/danielkirwa/Student-evidence-based-verdict" },
+    { "title": "Hotel Manager", "category": "Desktop", "description": "Desktop app for hotels and restaurants: rooms and venue booking, pricing, staff management, receipts and sales reports.", "tech": ["Java", "MySQL"], "image": "assets/img/hotel.jpg", "link": "", "repo": "https://github.com/danielkirwa/HotelMagementDektopApp" },
+    { "title": "CBC School Management System", "category": "Desktop", "description": "Manages pupil records, exams, grading, ranking and timetables for primary schools under Kenya's Competency Based Curriculum.", "tech": ["Java", "MySQL"], "image": "assets/img/school.jpg", "link": "", "repo": "https://github.com/danielkirwa/S-M-S-pri" },
+    { "title": "Smart Poultry Manager", "category": "Android", "description": "Guide for small-scale poultry farmers: record keeping, vaccination reminders, feed formulation and medication.", "tech": ["Java", "Android", "Firebase"], "image": "assets/img/poultry.jpg", "link": "", "repo": "https://github.com/danielkirwa/Smart-Poultry" },
+    { "title": "Unit Converter", "category": "Android", "description": "Scientific unit conversion app with a built-in basic calculator.", "tech": ["Java", "Android"], "image": "assets/img/converter.jpg", "link": "", "repo": "" }
+  ],
+  "skills": [
+    { "group": "Languages", "items": ["PHP", "Java", "JavaScript", "Python", "SQL", "C", "C#", "HTML", "CSS"] },
+    { "group": "Web & Mobile", "items": ["WordPress", "Bootstrap", "Laravel", "Node.js", "Vue.js", "Android", "Firebase"] },
+    { "group": "Data & Systems", "items": ["MySQL", "Advanced SQL", "Excel analytics", "Web scraping", "Linux", "Windows Server", "LAN networking", "SAP ERP"] },
+    { "group": "Tools", "items": ["Git & GitHub", "VS Code", "Arduino / IoT", "Google Workspace", "Microsoft Office"] },
+    { "group": "Teaching", "items": ["Live online instruction", "Scratch", "Lesson planning", "Zoom & Google Meet", "Parent communication"] }
+  ],
+  "education": [
+    { "degree": "MSc Information Technology", "school": "Kibabii University", "period": "Expected Nov 2027", "note": "Final year" },
+    { "degree": "BSc Information Technology", "school": "Kibabii University", "period": "2018 – 2022", "note": "Class representative 2021/22 · Webmaster, Informatics Club" },
+    { "degree": "Kenya Certificate of Secondary Education", "school": "Paul Boit High School", "period": "2013 – 2017", "note": "" }
+  ],
+  "certifications": [
+    { "name": "Certified Coding Instructor", "issuer": "Codingal", "year": "2022", "link": "" },
+    { "name": "Java Certification", "issuer": "Simplilearn", "year": "2022", "link": "" },
+    { "name": "Business Analysis with MS Excel", "issuer": "Simplilearn", "year": "2022", "link": "" },
+    { "name": "Advanced SQL", "issuer": "Great Learning", "year": "2022", "link": "" },
+    { "name": "Web Scraping with Python", "issuer": "Great Learning", "year": "2022", "link": "" },
+    { "name": "Cyber Forensics", "issuer": "Great Learning", "year": "2022", "link": "" },
+    { "name": "Fundamentals of Digital Marketing", "issuer": "Google Digital Garage", "year": "", "link": "" },
+    { "name": "Introduction to Web Development", "issuer": "University of California", "year": "2020", "link": "" },
+    { "name": "Introduction to Git and GitHub", "issuer": "University of California", "year": "2020", "link": "" },
+    { "name": "Windows Server Management and Security", "issuer": "University of Colorado", "year": "2020", "link": "" },
+    { "name": "IT Project Management", "issuer": "Indian School of Business", "year": "2020", "link": "" }
+  ]
+}

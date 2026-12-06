@@ -1,0 +1,26 @@
+rules_version = '2';
+// Replace YOUR_ADMIN_UID with your user UID from Firebase console > Authentication > Users.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == "YOUR_ADMIN_UID";
+    }
+
+    // Website content: anyone can read, only you can change it.
+    match /site/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Contact form: visitors can only create a short message; only you can read or delete.
+    match /messages/{msgId} {
+      allow create: if request.resource.data.keys().hasOnly(["name", "email", "message", "createdAt"])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.message is string && request.resource.data.message.size() <= 4000
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+  }
+}

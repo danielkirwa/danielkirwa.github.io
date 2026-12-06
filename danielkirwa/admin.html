@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin · Portfolio</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/sora@5/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+  <!-- Login -->
+  <section class="login" id="login-view" hidden>
+    <form class="login-card" id="login-form">
+      <div class="logo">D<span>.</span></div>
+      <h1>Portfolio admin</h1>
+      <p class="muted">Sign in to edit your website.</p>
+      <label>Email<input type="email" name="email" required autocomplete="username"></label>
+      <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn" type="submit">Sign in</button>
+      <p class="err" id="login-err" role="alert"></p>
+      <a class="muted small" href="index.html">← Back to website</a>
+    </form>
+  </section>
+
+  <!-- App -->
+  <div class="app" id="app-view" hidden>
+    <aside class="side">
+      <div class="logo">D<span>.</span> <small>Admin</small></div>
+      <nav id="tabs"></nav>
+      <div class="side-foot">
+        <a href="index.html" target="_blank" rel="noopener">View website ↗</a>
+        <button class="linkish" id="signout" hidden>Sign out</button>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="banner" id="setup-banner" hidden>
+        <strong>Demo mode:</strong> Firebase isn't connected yet, so changes can't be published from here.
+        You can still edit and use <em>Export JSON</em>, then replace <code>content.json</code> in your repo. See SETUP.md to connect Firebase.
+      </div>
+      <header class="topbar">
+        <h1 id="panel-title">Profile</h1>
+        <div class="actions">
+          <span class="save-state" id="save-state"></span>
+          <button class="btn btn-ghost" id="export">Export JSON</button>
+          <label class="btn btn-ghost">Import JSON<input type="file" id="import" accept="application/json" hidden></label>
+          <button class="btn" id="save">Publish changes</button>
+        </div>
+      </header>
+      <div id="panel"></div>
+    </main>
+  </div>
+
+  <script type="module" src="assets/js/admin.js"></script>
+</body>
+</html>

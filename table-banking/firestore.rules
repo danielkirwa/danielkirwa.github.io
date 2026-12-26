@@ -1,0 +1,182 @@
+rules_version = '2';
+
+// Table Banking App - Phase 1 security rules
+// Covers: super admins, user profiles, groups (max 20 seats), invites, members and roles.
+// Money records (savings, loans, ledger) arrive in Phase 2 and will be written only by Cloud Functions.
+
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(db)/documents/admins/$(uid()));
+    }
+    function groupPath(gid) { return /databases/$(db)/documents/groups/$(gid); }
+    function memberPath(gid, u) { return /databases/$(db)/documents/groups/$(gid)/members/$(u); }
+    function invitePath(email) { return /databases/$(db)/documents/invites/$(email); }
+
+    function isMember(gid) { return signedIn() && exists(memberPath(gid, uid())); }
+    function myRoles(gid) { return get(memberPath(gid, uid())).data.roles; }
+    function hasRole(gid, r) { return isMember(gid) && myRoles(gid).hasAny([r]); }
+    function isLead(gid) { return hasRole(gid, 'lead'); }
+    function isOfficial(gid) { return isMember(gid) && myRoles(gid).hasAny(['lead', 'committee', 'treasurer']); }
+
+    function validRoles(roles) {
+      return roles is list
+        && roles.hasAll(['member'])
+        && roles.hasOnly(['member', 'lead', 'committee', 'treasurer']);
+    }
+
+    function validSettings(s) {
+      return s is map
+        && s.borrowingMultiplier is number && s.borrowingMultiplier > 0 && s.borrowingMultiplier <= 5
+        && s.shortTermInterest is number && s.shortTermInterest >= 0 && s.shortTermInterest <= 30
+        && s.longTermInterest is number && s.longTermInterest >= 0 && s.longTermInterest <= 60
+        && s.lendingPercentage is number && s.lendingPercentage >= 0 && s.lendingPercentage <= 100
+        && s.reservePercentage is number && s.reservePercentage >= 0 && s.reservePercentage <= 100
+        && s.savingsDividendWeight is number && s.participationDividendWeight is number
+        && s.savingsDividendWeight + s.participationDividendWeight == 100;
+    }
+
+    // ---------- super admins (created by hand in the Firebase console) ----------
+    match /admins/{adminId} {
+      allow read: if signedIn() && uid() == adminId;
+      allow write: if false;
+    }
+
+    // ---------- user profiles ----------
+    match /users/{userId} {
+      allow read: if signedIn() && (uid() == userId || isAdmin());
+
+      allow create: if signedIn() && uid() == userId
+        && request.resource.data.keys().hasOnly(['fullName', 'phone', 'email', 'createdAt'])
+        && request.resource.data.email == myEmail();
+
+      // A user may edit their name and phone. groupId can be set once, and only in the
+      // same batch that creates their membership in that group (see members rule).
+      allow update: if signedIn() && uid() == userId && (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName', 'phone'])
+        || (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['groupId'])
+          && !('groupId' in resource.data)
+          && existsAfter(memberPath(request.resource.data.groupId, userId))
+          && !exists(memberPath(request.resource.data.groupId, userId))
+        )
+      );
+      allow delete: if false;
+    }
+
+    // ---------- groups ----------
+    match /groups/{gid} {
+      allow read: if isAdmin() || isMember(gid)
+        || (signedIn() && exists(invitePath(myEmail())) && get(invitePath(myEmail())).data.groupId == gid);
+
+      // Super Admin creates a group together with the lead's invite (seat 1).
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll(['name', 'code', 'maxMembers', 'seatsUsed', 'nextMemberNo', 'status', 'settings', 'leadEmail'])
+        && request.resource.data.maxMembers == 20
+        && request.resource.data.seatsUsed == 1
+        && request.resource.data.nextMemberNo == 2
+        && request.resource.data.status == 'active'
+        && validSettings(request.resource.data.settings)
+        && existsAfter(invitePath(request.resource.data.leadEmail));
+
+      allow update: if
+        // Super Admin: suspend / reactivate, rename
+        (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'name', 'updatedAt'])
+          && request.resource.data.status in ['active', 'suspended'])
+
+        // Lead: change group settings
+        || (isLead(gid) && resource.data.status == 'active'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settings', 'updatedAt', 'updatedBy'])
+          && validSettings(request.resource.data.settings))
+
+        // Lead: take a seat for a new invite (must create that invite in the same batch)
+        || (isLead(gid) && resource.data.status == 'active'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seatsUsed', 'nextMemberNo', 'lastSeatChange'])
+          && request.resource.data.seatsUsed == resource.data.seatsUsed + 1
+          && request.resource.data.nextMemberNo == resource.data.nextMemberNo + 1
+          && request.resource.data.seatsUsed <= resource.data.maxMembers
+          && !exists(invitePath(request.resource.data.lastSeatChange))
+          && existsAfter(invitePath(request.resource.data.lastSeatChange)))
+
+        // Lead: free a seat by cancelling an unclaimed invite (must delete it in the same batch)
+        || (isLead(gid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seatsUsed', 'lastSeatChange'])
+          && request.resource.data.seatsUsed == resource.data.seatsUsed - 1
+          && exists(invitePath(request.resource.data.lastSeatChange))
+          && get(invitePath(request.resource.data.lastSeatChange)).data.groupId == gid
+          && !existsAfter(invitePath(request.resource.data.lastSeatChange)));
+
+      allow delete: if false;
+
+      // ---------- members of a group ----------
+      match /members/{memberId} {
+        // Members read their own record; officials and the Super Admin read everyone in the group.
+        allow read: if isAdmin() || (signedIn() && uid() == memberId) || isOfficial(gid);
+
+        // Joining = claiming your own invite. Needs a verified email that matches the invite.
+        allow create: if verified() && uid() == memberId
+          && exists(invitePath(myEmail()))
+          && get(invitePath(myEmail())).data.groupId == gid
+          && request.resource.data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'memberNumber', 'roles', 'status', 'joinedAt', 'savingsTarget'])
+          && request.resource.data.uid == memberId
+          && request.resource.data.email == myEmail()
+          && request.resource.data.roles == get(invitePath(myEmail())).data.roles
+          && request.resource.data.memberNumber == get(invitePath(myEmail())).data.memberNumber
+          && request.resource.data.status == 'active'
+          && !existsAfter(invitePath(myEmail()));
+
+        allow update: if
+          // Lead sets roles (committee / treasurer), status and savings commitment.
+          // Nobody can add or remove the 'lead' role here.
+          (isLead(gid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['roles', 'status', 'savingsTarget'])
+            && validRoles(request.resource.data.roles)
+            && request.resource.data.roles.hasAny(['lead']) == resource.data.roles.hasAny(['lead'])
+            && request.resource.data.status in ['active', 'inactive'])
+          // A member edits their own contact details and savings commitment.
+          || (signedIn() && uid() == memberId
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName', 'phone', 'savingsTarget']));
+
+        allow delete: if false;
+      }
+    }
+
+    // ---------- invites (document id = invitee email, lower case) ----------
+    match /invites/{email} {
+      // resource == null: reading an email with no invite (needed to check before inviting).
+      allow read: if signedIn() && (resource == null || myEmail() == email || isAdmin() || isLead(resource.data.groupId));
+
+      allow create: if signedIn()
+        && email == email.lower()
+        && request.resource.data.email == email
+        && request.resource.data.keys().hasOnly(['email', 'fullName', 'phone', 'groupId', 'groupName', 'groupCode', 'roles', 'memberNumber', 'memberSeq', 'invitedBy', 'createdAt'])
+        && validRoles(request.resource.data.roles)
+        && getAfter(groupPath(request.resource.data.groupId)).data.nextMemberNo == request.resource.data.memberSeq + 1
+        && getAfter(groupPath(request.resource.data.groupId)).data.seatsUsed <= 20
+        && (
+          // Super Admin invites the lead while creating the group
+          (isAdmin() && !exists(groupPath(request.resource.data.groupId))
+            && request.resource.data.roles.hasAny(['lead']) && request.resource.data.memberSeq == 1)
+          // Lead invites ordinary members (never another lead)
+          || (isLead(request.resource.data.groupId) && !request.resource.data.roles.hasAny(['lead']))
+        );
+
+      allow delete: if signedIn() && (
+        // invitee claims it (membership created in the same batch)
+        (myEmail() == email && existsAfter(memberPath(resource.data.groupId, uid())))
+        // lead cancels it (seat freed in the same batch)
+        || (isLead(resource.data.groupId)
+          && getAfter(groupPath(resource.data.groupId)).data.seatsUsed == get(groupPath(resource.data.groupId)).data.seatsUsed - 1)
+      );
+
+      allow update: if false;
+    }
+  }
+}

@@ -26,6 +26,19 @@ service cloud.firestore {
     function isLead(gid) { return hasRole(gid, 'lead'); }
     function isOfficial(gid) { return isMember(gid) && myRoles(gid).hasAny(['lead', 'committee', 'treasurer']); }
 
+    function platformPath() { return /databases/$(db)/documents/platform/settings; }
+    function platform() { return get(platformPath()).data; }
+    function meetingPath(gid, mid) { return /databases/$(db)/documents/groups/$(gid)/meetings/$(mid); }
+    function isVerifier(gid) { return isMember(gid) && myRoles(gid).hasAny(['treasurer', 'committee']); }
+    function isRecorder(gid) { return isMember(gid) && myRoles(gid).hasAny(['lead', 'treasurer']); }
+    function isWholeShillings(n) { return n is int && n >= 0; }
+
+    // Office fee = 1% (platform setting) of the meeting's verified collections, capped (platform setting).
+    function officeFeeOk(total, fee, pct, cap) {
+      return (math.round(total * pct / 100.0) >= cap && fee == cap)
+          || (math.round(total * pct / 100.0) < cap && fee == math.round(total * pct / 100.0));
+    }
+
     function validRoles(roles) {
       return roles is list
         && roles.hasAll(['member'])
@@ -111,9 +124,102 @@ service cloud.firestore {
           && request.resource.data.seatsUsed == resource.data.seatsUsed - 1
           && exists(invitePath(request.resource.data.lastSeatChange))
           && get(invitePath(request.resource.data.lastSeatChange)).data.groupId == gid
-          && !existsAfter(invitePath(request.resource.data.lastSeatChange)));
+          && !existsAfter(invitePath(request.resource.data.lastSeatChange)))
+
+        // Lead: open a meeting (one open meeting at a time; created in the same batch)
+        || (isLead(gid) && resource.data.status == 'active'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['openMeetingId'])
+          && resource.data.get('openMeetingId', null) == null
+          && request.resource.data.openMeetingId is string
+          && !exists(meetingPath(gid, request.resource.data.openMeetingId))
+          && getAfter(meetingPath(gid, request.resource.data.openMeetingId)).data.status == 'open')
+
+        // Lead: close the open meeting (closed in the same batch)
+        || (isLead(gid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['openMeetingId'])
+          && request.resource.data.openMeetingId == null
+          && resource.data.get('openMeetingId', null) != null
+          && getAfter(meetingPath(gid, resource.data.openMeetingId)).data.status == 'closed');
 
       allow delete: if false;
+
+      // ---------- monthly meetings ----------
+      match /meetings/{mid} {
+        allow read: if isAdmin() || isMember(gid);
+
+        allow create: if isLead(gid)
+          && get(groupPath(gid)).data.get('openMeetingId', null) == null
+          && getAfter(groupPath(gid)).data.openMeetingId == mid
+          && request.resource.data.keys().hasOnly(['date', 'status', 'openedBy', 'openedAt', 'note'])
+          && request.resource.data.status == 'open'
+          && request.resource.data.openedBy == uid()
+          && request.resource.data.date is string;
+
+        allow update: if
+          // Lead closes it: totals of verified entries + office fee worked out from platform settings.
+          (isLead(gid) && resource.data.status == 'open'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+                 ['status', 'closedBy', 'closedAt', 'totals', 'officeFee', 'officeFeePercent', 'officeFeeCap', 'officeFeeStatus'])
+            && request.resource.data.status == 'closed'
+            && request.resource.data.closedBy == uid()
+            && ((request.resource.data.officeFee == 0 && request.resource.data.officeFeeStatus == 'paid')
+                || (request.resource.data.officeFee > 0 && request.resource.data.officeFeeStatus == 'unpaid'))
+            && request.resource.data.officeFeePercent == platform().officeFeePercent
+            && request.resource.data.officeFeeCap == platform().officeFeeCap
+            && isWholeShillings(request.resource.data.totals.total)
+            && isWholeShillings(request.resource.data.officeFee)
+            && officeFeeOk(request.resource.data.totals.total, request.resource.data.officeFee,
+                           platform().officeFeePercent, platform().officeFeeCap)
+            && getAfter(groupPath(gid)).data.openMeetingId == null)
+
+          // Lead or treasurer reports the office fee payment (M-Pesa code)
+          || ((isLead(gid) || hasRole(gid, 'treasurer'))
+            && resource.data.status == 'closed'
+            && resource.data.officeFeeStatus in ['unpaid', 'rejected']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['officeFeeStatus', 'officeFeeRef', 'officeFeeReportedBy', 'officeFeeReportedAt'])
+            && request.resource.data.officeFeeStatus == 'reported'
+            && request.resource.data.officeFeeRef is string && request.resource.data.officeFeeRef.size() >= 6
+            && request.resource.data.officeFeeReportedBy == uid())
+
+          // Super Admin confirms or rejects the payment
+          || (isAdmin() && resource.data.officeFeeStatus == 'reported'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['officeFeeStatus', 'officeFeeConfirmedBy', 'officeFeeConfirmedAt'])
+            && request.resource.data.officeFeeStatus in ['paid', 'rejected']
+            && request.resource.data.officeFeeConfirmedBy == uid());
+
+        allow delete: if false;
+      }
+
+      // ---------- money received at meetings (append-only) ----------
+      match /entries/{eid} {
+        allow read: if isAdmin() || isOfficial(gid)
+          || (signedIn() && resource.data.memberId == uid());
+
+        // Lead or treasurer records a payment while the meeting is open. Starts as 'pending'.
+        allow create: if isRecorder(gid)
+          && get(groupPath(gid)).data.status == 'active'
+          && get(meetingPath(gid, request.resource.data.meetingId)).data.status == 'open'
+          && exists(memberPath(gid, request.resource.data.memberId))
+          && request.resource.data.keys().hasOnly(['meetingId', 'memberId', 'memberName', 'memberNumber', 'type', 'amount',
+               'method', 'ref', 'note', 'status', 'recordedBy', 'recordedByName', 'recordedAt'])
+          && request.resource.data.type in ['savings', 'booster', 'loan_repayment', 'fine']
+          && request.resource.data.method in ['cash', 'mpesa', 'bank']
+          && request.resource.data.amount is int && request.resource.data.amount > 0 && request.resource.data.amount <= 1000000
+          && request.resource.data.status == 'pending'
+          && request.resource.data.recordedBy == uid();
+
+        // A treasurer or committee member who did NOT record it verifies or rejects it, while the meeting is open.
+        // Nothing else can ever change; mistakes are rejected and recorded again.
+        allow update: if isVerifier(gid)
+          && resource.data.recordedBy != uid()
+          && resource.data.status == 'pending'
+          && get(meetingPath(gid, resource.data.meetingId)).data.status == 'open'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'verifiedBy', 'verifiedByName', 'verifiedAt', 'rejectReason'])
+          && request.resource.data.status in ['verified', 'rejected']
+          && request.resource.data.verifiedBy == uid();
+
+        allow delete: if false;
+      }
 
       // ---------- members of a group ----------
       match /members/{memberId} {
@@ -124,7 +230,10 @@ service cloud.firestore {
         allow create: if verified() && uid() == memberId
           && exists(invitePath(myEmail()))
           && get(invitePath(myEmail())).data.groupId == gid
-          && request.resource.data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'memberNumber', 'roles', 'status', 'joinedAt', 'savingsTarget'])
+          && request.resource.data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'memberNumber', 'roles', 'status', 'joinedAt',
+               'savingsTarget', 'registrationFee', 'feeStatus'])
+          && request.resource.data.registrationFee == get(invitePath(myEmail())).data.registrationFee
+          && request.resource.data.feeStatus == 'pending'
           && request.resource.data.uid == memberId
           && request.resource.data.email == myEmail()
           && request.resource.data.roles == get(invitePath(myEmail())).data.roles
@@ -142,7 +251,11 @@ service cloud.firestore {
             && request.resource.data.status in ['active', 'inactive'])
           // A member edits their own contact details and savings commitment.
           || (signedIn() && uid() == memberId
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName', 'phone', 'savingsTarget']));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName', 'phone', 'savingsTarget']))
+          // Super Admin records the registration fee as paid (or back to pending).
+          || (isAdmin()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feeStatus', 'feeRef', 'feePaidAt', 'feeConfirmedBy', 'registrationFee'])
+            && request.resource.data.feeStatus in ['pending', 'paid']);
 
         allow delete: if false;
       }
@@ -156,7 +269,9 @@ service cloud.firestore {
       allow create: if signedIn()
         && email == email.lower()
         && request.resource.data.email == email
-        && request.resource.data.keys().hasOnly(['email', 'fullName', 'phone', 'groupId', 'groupName', 'groupCode', 'roles', 'memberNumber', 'memberSeq', 'invitedBy', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['email', 'fullName', 'phone', 'groupId', 'groupName', 'groupCode', 'roles', 'memberNumber', 'memberSeq',
+             'invitedBy', 'createdAt', 'registrationFee'])
+        && request.resource.data.registrationFee == platform().registrationFee
         && validRoles(request.resource.data.roles)
         && getAfter(groupPath(request.resource.data.groupId)).data.nextMemberNo == request.resource.data.memberSeq + 1
         && getAfter(groupPath(request.resource.data.groupId)).data.seatsUsed <= 20
@@ -177,6 +292,24 @@ service cloud.firestore {
       );
 
       allow update: if false;
+    }
+
+    // ---------- platform settings: fees, set by the Super Admin ----------
+    match /platform/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin() && docId == 'settings'
+        && request.resource.data.registrationFee is int && request.resource.data.registrationFee >= 0
+        && request.resource.data.officeFeePercent is number
+        && request.resource.data.officeFeePercent >= 0 && request.resource.data.officeFeePercent <= 10
+        && request.resource.data.officeFeeCap is int && request.resource.data.officeFeeCap >= 0;
+    }
+
+    // ---------- Super Admin reads across all groups (fees screen) ----------
+    match /{path=**}/members/{memberId} {
+      allow read: if isAdmin();
+    }
+    match /{path=**}/meetings/{mid} {
+      allow read: if isAdmin();
     }
   }
 }

@@ -6,7 +6,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, query, where, orderBy,
-  writeBatch, serverTimestamp, runTransaction
+  writeBatch, serverTimestamp, runTransaction, collectionGroup, addDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -20,5 +20,5 @@ export {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   sendEmailVerification, sendPasswordResetEmail, signOut, updateProfile,
   doc, getDoc, setDoc, updateDoc, collection, getDocs, query, where, orderBy,
-  writeBatch, serverTimestamp, runTransaction
+  writeBatch, serverTimestamp, runTransaction, collectionGroup, addDoc
 };

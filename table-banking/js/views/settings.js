@@ -21,6 +21,10 @@ export function renderSettings(el, state, ctx) {
       <div class="col-md-6"><label class="form-label small">${esc(f.label)}</label>
         <select class="form-select" name="${f.key}" ${dis}>${f.options.map(([val, lab]) =>
           `<option value="${esc(val)}" ${v === val ? "selected" : ""}>${esc(lab)}</option>`).join("")}</select></div>`;
+    if (f.type === "month") return `
+      <div class="col-md-6"><label class="form-label small">${esc(f.label)}</label>
+        <input class="form-control" type="month" name="${f.key}" value="${esc(v || "")}" ${dis}>
+        <div class="form-text">Booster contributions are allowed in the first months counted from here.</div></div>`;
     const pairNote = f.pair ? `<div class="form-text">Participation share = 100 − this (now ${100 - v}%).</div>` : "";
     return `
       <div class="col-md-6"><label class="form-label small">${esc(f.label)}</label>
@@ -49,6 +53,7 @@ export function renderSettings(el, state, ctx) {
     SETTINGS_FIELDS.filter(f => f.key).forEach(f => {
       const input = form.elements[f.key];
       if (f.type === "checkbox") input.checked = DEFAULT_SETTINGS[f.key];
+      else if (f.type === "month") return; // keep the group's own start month
       else input.value = DEFAULT_SETTINGS[f.key];
     });
   };
@@ -62,6 +67,10 @@ export function renderSettings(el, state, ctx) {
       const input = form.elements[f.key];
       if (f.type === "checkbox") next[f.key] = input.checked;
       else if (f.type === "select") next[f.key] = input.value;
+      else if (f.type === "month") {
+        if (input.value && !/^\d{4}-\d{2}$/.test(input.value)) { errEl.textContent = "Pick a month."; return; }
+        next[f.key] = input.value;
+      }
       else {
         const n = Number(input.value);
         if (!Number.isFinite(n) || n < f.min || (f.max !== undefined && n > f.max)) {

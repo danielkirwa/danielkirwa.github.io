@@ -1,8 +1,38 @@
-# Table Banking App: Phase 1 (Foundation)
+# Table Banking App: Phase 1 + 2 (Foundation, meetings and fees)
 
 A member-owned table banking web app for small business groups. Plain HTML + JavaScript +
 Firebase (Authentication and Cloud Firestore). There is no build step, so it runs on GitHub Pages
 during development and can move to Firebase Hosting later without code changes.
+
+## Upgrading from Phase 1 (do these in order)
+1. Replace all the files in your GitHub repo with these ones (keep your own `js/firebase-config.js`).
+2. Firestore > **Rules**: paste the new `firestore.rules` and **Publish**.
+3. Sign in as Super Admin, open **Fees**, check the settings (KSh 1,000 registration, 1% office fee,
+   KSh 3,000 cap), add your **M-Pesa paybill/till**, and press **Save fee settings**.
+   Until the fee settings exist, nobody can send invites.
+4. Invites sent before this upgrade have no fee attached: the lead cancels and re-sends them.
+5. Members who joined in Phase 1 show "Reg. fee: pending"; mark them paid on the Fees page.
+6. Each group lead sets **Rules > Savings year starts (month)** so the booster window (months 1–8) works.
+
+## What Phase 2 adds
+
+| Who | Can do |
+| --- | --- |
+| Group lead | Open the monthly meeting (one at a time), record payments, close the meeting when every payment is checked |
+| Treasurer | Record payments; verify or reject payments someone else recorded; report the office fee payment |
+| Committee member | Verify or reject payments someone else recorded |
+| Member | See verified savings, booster and fines, payments waiting for checking, and a printable payment log; see the registration fee status and their ID card once paid |
+| Super Admin | Set registration fee, office fee % and cap, paybill; confirm or reject office fee payments; **Check** any meeting's fee against its entries; mark registration fees paid; print ID cards |
+
+**Money rules built in**
+- Every payment starts as *pending*. Someone **other than the person who recorded it** (treasurer or committee) verifies or rejects it. Payments can never be edited or deleted: a mistake is rejected and recorded again.
+- Only verified payments count toward balances, group totals and the office fee.
+- Booster: only in months 1 to 8 of the savings year, only after that month's normal saving, and at most the group's limit (default two-thirds) of that month's saving.
+- A meeting can only close when nothing is waiting for verification. After closing, nothing in it can change.
+- **Office fee** = 1% of everything verified at the meeting (savings + booster + loan repayments + fines), rounded to the shilling, maximum KSh 3,000, no minimum. The security rules recheck this sum when the meeting closes, so the fee cannot be typed in by hand.
+- The office fee is paid from group funds to your paybill (account = group code). The group reports the M-Pesa code; you confirm it.
+- **Registration fee** is locked on each invite when it is sent; changing it later affects new invites only. Members can join before paying; their ID card appears once you mark the fee paid.
+- Loan repayments will be recorded from the Loans screen in Phase 3; they already count in the fee formula.
 
 ## What Phase 1 does
 
@@ -79,7 +109,13 @@ admins/{uid}                          Super Admins (console only)
 users/{uid}                           fullName, phone, email, groupId (set once on joining)
 invites/{email}                       groupId, roles, memberNumber, ...   (deleted when claimed)
 groups/{groupId}                      name, code, status, maxMembers=20, seatsUsed, nextMemberNo, settings{...}
-groups/{groupId}/members/{uid}        fullName, phone, email, memberNumber, roles[], status, savingsTarget
+groups/{groupId}/members/{uid}        fullName, phone, email, memberNumber, roles[], status, savingsTarget,
+                                      registrationFee, feeStatus (pending|paid), feeRef
+groups/{groupId}/meetings/{id}        date, status (open|closed), totals{savings,booster,loan_repayment,fine,total},
+                                      officeFee, officeFeePercent, officeFeeCap, officeFeeStatus (unpaid|reported|paid|rejected)
+groups/{groupId}/entries/{id}         meetingId, memberId, type, amount (whole KSh), method, ref,
+                                      status (pending|verified|rejected), recordedBy, verifiedBy
+platform/settings                     registrationFee, officeFeePercent, officeFeeCap, paybill, paybillName
 ```
 
 Key safety rules (enforced in `firestore.rules`, not just hidden buttons):
@@ -90,13 +126,17 @@ Key safety rules (enforced in `firestore.rules`, not just hidden buttons):
 - The Super Admin can suspend groups but has no write access to members or (later) money.
 - Group members cannot see other groups; ordinary members see only their own record.
 
-## Known limits of Phase 1
-- No savings, loans or payments yet: all money figures show KSh 0.
+## Known limits
+- Loans, guarantees, the loan queue and dividends are not built yet (Phase 3).
+- M-Pesa payments are entered by reference and checked by a person; automatic M-Pesa confirmation (Daraja) comes later.
 - Removing a member who has joined is done by marking them inactive (no delete, by design).
 - Rule changes by the lead are not yet voted on; Phase 2 adds a change log and member approval.
 - Phone-number sign-in (SMS) is not included; email is cheaper and needs no billing.
 
-## Phase 2 preview (next build)
-Savings engine: record contributions (cash with second-official verification, M-Pesa reference),
-member payment log and statements, double-entry ledger. Money writes will go through Firebase Cloud
-Functions, which need the Firebase **Blaze** (pay-as-you-go) plan. GitHub Pages can keep hosting the pages.
+## Phase 3 preview (next build)
+Loans: apply, 3x limit check, guarantor requests, committee approval, first-in-first-out queue,
+payout by two officials, repayment schedules, and repayments recorded at meetings (counted in the office fee).
+
+This version still runs entirely on the free Firebase plan with GitHub Pages: the security rules enforce
+the money rules. Before real money goes in at scale, move the money writes to Firebase Cloud Functions
+(needs the pay-as-you-go **Blaze** plan) and add automatic M-Pesa confirmation.

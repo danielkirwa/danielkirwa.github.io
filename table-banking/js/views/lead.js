@@ -5,20 +5,24 @@ import {
 } from "../firebase.js";
 import {
   esc, kes, normEmail, isEmail, normPhone, isPhone, memberNumber, fmtDate, niceError, setBusy,
-  toast, statCard, roleBadges
+  toast, statCard, roleBadges, statusBadge
 } from "../util.js";
+import { PLATFORM_DEFAULTS } from "../defaults.js";
 
 export async function renderLead(el, state, ctx) {
   const g = state.group;
   const isLead = state.member.roles.includes("lead");
   el.innerHTML = `<div class="text-muted">Loading group…</div>`;
 
-  let members = [], invites = [];
+  const P = { ...PLATFORM_DEFAULTS, ...(state.platform || {}) };
+  let members = [], invites = [], entries = [];
   try {
-    const [mSnap, iSnap] = await Promise.all([
+    const [mSnap, iSnap, eSnap] = await Promise.all([
       getDocs(collection(db, "groups", g.id, "members")),
-      isLead ? getDocs(query(collection(db, "invites"), where("groupId", "==", g.id))) : Promise.resolve({ docs: [] })
+      isLead ? getDocs(query(collection(db, "invites"), where("groupId", "==", g.id))) : Promise.resolve({ docs: [] }),
+      getDocs(query(collection(db, "groups", g.id, "entries"), where("status", "==", "verified")))
     ]);
+    entries = eSnap.docs.map(d => d.data());
     members = mSnap.docs.map(d => d.data()).sort((a, b) => a.memberNumber.localeCompare(b.memberNumber));
     invites = iSnap.docs.map(d => d.data()).sort((a, b) => a.memberSeq - b.memberSeq);
   } catch (err) {
@@ -31,6 +35,13 @@ export async function renderLead(el, state, ctx) {
   const treasurers = active.filter(m => m.roles.includes("treasurer")).length;
   const committee = active.filter(m => m.roles.includes("committee")).length;
   const commitments = active.reduce((s, m) => s + (Number(m.savingsTarget) || 0), 0);
+  const byMember = {};
+  let groupSavings = 0, groupBooster = 0;
+  for (const e of entries) {
+    const b = (byMember[e.memberId] ||= { savings: 0, booster: 0 });
+    if (e.type === "savings") { b.savings += e.amount; groupSavings += e.amount; }
+    if (e.type === "booster") { b.booster += e.amount; groupBooster += e.amount; }
+  }
 
   const setupWarnings = [];
   if (treasurers < 1) setupWarnings.push("Assign a treasurer (someone other than the lead) to verify cash and approve payouts.");
@@ -42,7 +53,10 @@ export async function renderLead(el, state, ctx) {
       <h3 class="mb-0">${esc(g.name)}</h3>
       <div class="text-muted small">Code ${esc(g.code)}${g.location ? " · " + esc(g.location) : ""} · ${isLead ? "You are the group lead" : "Official view"}</div>
     </div>
-    ${isLead ? `<button class="btn btn-primary" id="btn-invite" ${seatsLeft <= 0 ? "disabled" : ""}>+ Invite member</button>` : ""}
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary" href="#/meetings">${g.openMeetingId ? "Meeting open" : "Meetings"}</a>
+      ${isLead ? `<button class="btn btn-primary" id="btn-invite" ${seatsLeft <= 0 ? "disabled" : ""}>+ Invite member</button>` : ""}
+    </div>
   </div>
 
   ${isLead && setupWarnings.length ? `<div class="alert alert-warning small"><strong>Finish setting up:</strong>
@@ -52,13 +66,14 @@ export async function renderLead(el, state, ctx) {
     ${statCard("Members", `${members.length} / ${g.maxMembers}`, `${seatsLeft} seat${seatsLeft === 1 ? "" : "s"} left`, true)}
     ${statCard("Waiting to join", invites.length, isLead ? "open invites" : "")}
     ${statCard("Monthly commitments", kes(commitments), "sum of members' targets")}
-    ${statCard("Group savings", kes(0), "Phase 2")}
+    ${statCard("Group savings", kes(groupSavings), g.settings.boosterEnabled ? `booster ${kes(groupBooster)}` : "verified")}
   </div>
 
   ${isLead ? `
   <div class="card mb-4 d-none" id="invite-card"><div class="card-body">
     <h5>Invite a member</h5>
-    <p class="small text-muted">They sign up with this email, confirm it, and accept. The seat is held until then.</p>
+    <p class="small text-muted">They sign up with this email, confirm it, and accept. The seat is held until then.
+      Registration fee: <strong>${kes(P.registrationFee)}</strong>, paid by the member to the office.</p>
     <form id="invite-form" class="row g-3" novalidate>
       <div class="col-md-4"><label class="form-label">Full name</label><input class="form-control" name="fullName" required></div>
       <div class="col-md-4"><label class="form-label">Email</label><input class="form-control" type="email" name="email" required></div>
@@ -81,7 +96,7 @@ export async function renderLead(el, state, ctx) {
   <div class="card mb-4"><div class="card-body p-0">
     <div class="px-3 pt-3"><h5>Members</h5></div>
     <div class="table-responsive"><table class="table mb-0">
-      <thead class="table-light"><tr><th>No.</th><th>Name</th><th>Phone</th><th>Roles</th><th>Monthly target</th><th>Status</th>${isLead ? "<th></th>" : ""}</tr></thead>
+      <thead class="table-light"><tr><th>No.</th><th>Name</th><th>Phone</th><th>Roles</th><th>Monthly target</th><th class="text-end">Savings</th><th>Reg. fee</th><th>Status</th>${isLead ? "<th></th>" : ""}</tr></thead>
       <tbody>${members.map(m => `
         <tr>
           <td class="small">${esc(m.memberNumber)}</td>
@@ -89,10 +104,12 @@ export async function renderLead(el, state, ctx) {
           <td class="small">${esc(m.phone)}</td>
           <td>${roleBadges(m.roles)}</td>
           <td>${kes(m.savingsTarget)}</td>
+          <td class="text-end">${kes(byMember[m.uid]?.savings || 0)}${byMember[m.uid]?.booster ? `<div class="small text-muted">booster ${kes(byMember[m.uid].booster)}</div>` : ""}</td>
+          <td>${statusBadge(m.feeStatus || "pending")}</td>
           <td><span class="badge bg-${m.status === "active" ? "success" : "secondary"}">${esc(m.status)}</span></td>
           ${isLead ? `<td class="text-end"><button class="btn btn-sm btn-outline-primary" data-edit="${esc(m.uid)}">Edit</button></td>` : ""}
         </tr>
-        <tr class="d-none" id="edit-${esc(m.uid)}"><td colspan="7" class="bg-light"></td></tr>`).join("")}
+        <tr class="d-none" id="edit-${esc(m.uid)}"><td colspan="9" class="bg-light"></td></tr>`).join("")}
       </tbody>
     </table></div>
   </div></div>
@@ -147,12 +164,14 @@ export async function renderLead(el, state, ctx) {
         const fresh = gSnap.data();
         if (iSnap.exists()) throw { message: "This email already has a pending invite (here or in another group)." };
         if (fresh.seatsUsed >= fresh.maxMembers) throw { message: "The group is full (20 seats)." };
+        if (!state.platform) throw { message: "The office has not set the fees yet. Ask the Super Admin to open the Fees page once." };
         const seq = fresh.nextMemberNo;
         tx.set(inviteRef, {
           email, fullName, phone, roles,
           groupId: g.id, groupName: g.name, groupCode: g.code,
           memberNumber: memberNumber(g.code, seq), memberSeq: seq,
-          invitedBy: auth.currentUser.uid, createdAt: serverTimestamp()
+          invitedBy: auth.currentUser.uid, createdAt: serverTimestamp(),
+          registrationFee: P.registrationFee
         });
         tx.update(groupRef, { seatsUsed: fresh.seatsUsed + 1, nextMemberNo: seq + 1, lastSeatChange: email });
       });

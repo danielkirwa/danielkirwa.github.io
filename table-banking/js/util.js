@@ -102,3 +102,36 @@ export function statCard(label, value, note = "", accent = false) {
     <div class="label">${esc(label)}</div><div class="value">${esc(value)}</div>
     ${note ? `<div class="phase-note">${esc(note)}</div>` : ""}</div></div></div>`;
 }
+
+// Office fee for one meeting: percent of everything collected, rounded to the shilling, capped. No minimum.
+// Must match officeFeeOk() in firestore.rules.
+export function officeFee(total, percent, cap) {
+  const raw = Math.round(Number(total || 0) * Number(percent || 0) / 100);
+  return Math.min(raw, Number(cap || 0));
+}
+
+// Sum verified entries by type.
+export function sumEntries(entries) {
+  const t = { savings: 0, booster: 0, loan_repayment: 0, fine: 0, total: 0, count: 0 };
+  for (const e of entries) {
+    if (e.status !== "verified") continue;
+    t[e.type] = (t[e.type] || 0) + e.amount;
+    t.total += e.amount;
+    t.count += 1;
+  }
+  return t;
+}
+
+// Months since the savings year started (1 = first month). Used for the booster window.
+export function cycleMonth(cycleStart, dateStr) {
+  if (!cycleStart || !dateStr) return 1;
+  const [sy, sm] = cycleStart.split("-").map(Number);
+  const [y, m] = dateStr.split("-").map(Number);
+  return (y - sy) * 12 + (m - sm) + 1;
+}
+
+export function statusBadge(status) {
+  const c = { pending: "warning text-dark", verified: "success", rejected: "danger", paid: "success",
+    unpaid: "secondary", reported: "info text-dark", open: "primary", closed: "secondary", active: "success", inactive: "secondary" };
+  return `<span class="badge bg-${c[status] || "secondary"}">${esc(status)}</span>`;
+}

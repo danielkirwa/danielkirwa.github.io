@@ -10,6 +10,10 @@ import { renderLead } from "./views/lead.js";
 import { renderMember } from "./views/member.js";
 import { renderSettings } from "./views/settings.js";
 import { renderProfile } from "./views/profile.js";
+import { renderMeetings } from "./views/meetings.js";
+import { renderMeeting } from "./views/meeting.js";
+import { renderFees } from "./views/fees.js";
+import { renderCard } from "./views/card.js";
 
 const appEl = document.getElementById("app");
 const navLinks = document.getElementById("nav-links");
@@ -22,7 +26,8 @@ export const state = {
   isAdmin: false,  // admins/{uid} exists
   group: null,     // groups/{groupId} (with id)
   member: null,    // groups/{groupId}/members/{uid}
-  invite: null     // invites/{email} if not yet in a group
+  invite: null,    // invites/{email} if not yet in a group
+  platform: null   // platform/settings: fees set by the Super Admin
 };
 
 const ctx = { reload: loadAndRender, go };
@@ -47,18 +52,20 @@ if (!configured) {
 
 async function loadAndRender() {
   const user = auth.currentUser;
-  Object.assign(state, { user, profile: null, isAdmin: false, group: null, member: null, invite: null });
+  Object.assign(state, { user, profile: null, isAdmin: false, group: null, member: null, invite: null, platform: null });
 
   if (!user) return render();
   if (!user.emailVerified) return render();
 
   appEl.innerHTML = `<div class="text-center text-muted py-5">Loading your account…</div>`;
   try {
-    const [adminSnap, profileSnap] = await Promise.all([
+    const [adminSnap, profileSnap, platformSnap] = await Promise.all([
       getDoc(doc(db, "admins", user.uid)),
-      getDoc(doc(db, "users", user.uid))
+      getDoc(doc(db, "users", user.uid)),
+      getDoc(doc(db, "platform", "settings"))
     ]);
     state.isAdmin = adminSnap.exists();
+    state.platform = platformSnap.exists() ? platformSnap.data() : null;
     state.profile = profileSnap.exists() ? profileSnap.data() : null;
 
     const groupId = state.profile?.groupId;
@@ -109,7 +116,20 @@ function render() {
     return;
   }
 
+  // Routes with an id: /meeting/<id>, /card, /card/<groupId>/<uid>
+  const parts = route.split("/").filter(Boolean);
+  if (parts[0] === "meeting" && parts[1])
+    return isOfficial() ? renderMeeting(appEl, state, ctx, parts[1]) : go(defaultRoute());
+  if (parts[0] === "card") {
+    if (parts[1] && parts[2]) return (state.isAdmin || isOfficial()) ? renderCard(appEl, state, ctx, parts[1], parts[2]) : go(defaultRoute());
+    return state.member ? renderCard(appEl, state, ctx) : go(defaultRoute());
+  }
+
   switch (route) {
+    case "/meetings":
+      return isOfficial() ? renderMeetings(appEl, state, ctx) : go(defaultRoute());
+    case "/fees":
+      return state.isAdmin ? renderFees(appEl, state, ctx) : go(defaultRoute());
     case "/admin":
       return state.isAdmin ? renderAdmin(appEl, state, ctx) : go(defaultRoute());
     case "/group":
@@ -139,8 +159,8 @@ function renderNav() {
     `<a class="nav-link ${route === r ? "active" : ""}" href="#${r}">${label}</a>`;
 
   let links = "";
-  if (state.isAdmin) links += link("/admin", "All groups");
-  if (isOfficial()) links += link("/group", "My group");
+  if (state.isAdmin) links += link("/admin", "All groups") + link("/fees", "Fees");
+  if (isOfficial()) links += link("/group", "My group") + link("/meetings", "Meetings");
   if (state.member) links += link("/me", "My account");
   if (state.group) links += link("/settings", "Rules");
   navLinks.innerHTML = links;

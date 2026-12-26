@@ -29,12 +29,15 @@ export const DEFAULT_SETTINGS = {
   boosterLending: "short_term",
 
   latePenaltyPercentage: 5,         // % of overdue amount per month
-  defaultRecoveryMonths: 3
+  defaultRecoveryMonths: 3,
+
+  cycleStart: ""                    // "YYYY-MM": first month of the savings year (booster months count from here)
 };
 
 // Labels and limits for the Settings form.
 export const SETTINGS_FIELDS = [
   { section: "Savings" },
+  { key: "cycleStart", label: "Savings year starts (month)", type: "month" },
   { key: "defaultSavingsTarget", label: "Suggested monthly saving (KSh)", type: "number", min: 0, step: 50 },
 
   { section: "Loans" },
@@ -59,3 +62,22 @@ export const SETTINGS_FIELDS = [
   { key: "boosterContributionMonths", label: "Booster contribution months", type: "number", min: 1, max: 12, step: 1 },
   { key: "boosterTargetReturn", label: "Booster target return (%, capped)", type: "number", min: 0, max: 100, step: 5 }
 ];
+
+// Platform (office) fees. Stored in Firestore at platform/settings; only the Super Admin can change them.
+export const PLATFORM_DEFAULTS = {
+  registrationFee: 1000,   // KSh per new member, once (covers the ID card; balance to the office)
+  officeFeePercent: 1,     // % of everything collected at each monthly meeting
+  officeFeeCap: 3000,      // KSh maximum per meeting; no minimum
+  paybill: "",             // office M-Pesa paybill or till number
+  paybillName: "",         // name shown to payers
+  cardCost: 250            // KSh, for the Super Admin's own reports only
+};
+
+// Types of money received on the table at a meeting. All of them count towards the office fee.
+export const ENTRY_TYPES = {
+  savings: "Savings",
+  booster: "Booster",
+  loan_repayment: "Loan repayment",
+  fine: "Fine"
+};
+export const PAY_METHODS = { cash: "Cash", mpesa: "M-Pesa", bank: "Bank" };

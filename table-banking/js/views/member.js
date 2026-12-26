@@ -1,7 +1,8 @@
 // Member dashboard: the member's own money picture. Savings, loans and dividends are
 // placeholders (KSh 0) until Phase 2 adds contributions and the ledger.
-import { auth, db, doc, updateDoc } from "../firebase.js";
-import { esc, kes, niceError, setBusy, toast, statCard, roleBadges, fmtDate } from "../util.js";
+import { auth, db, doc, updateDoc, collection, getDocs, query, where } from "../firebase.js";
+import { esc, kes, niceError, setBusy, toast, statCard, roleBadges, fmtDate, statusBadge } from "../util.js";
+import { ENTRY_TYPES, PAY_METHODS, PLATFORM_DEFAULTS } from "../defaults.js";
 
 // Flat-interest loan maths, matching the guide. Amounts in whole shillings.
 export function loanQuote(principal, type, s) {
@@ -22,13 +23,31 @@ export function loanQuote(principal, type, s) {
   return { interest, total, months, regular, last };
 }
 
-export function renderMember(el, state, ctx) {
+export async function renderMember(el, state, ctx) {
   const g = state.group;
   const m = state.member;
   const s = g.settings;
+  const P = { ...PLATFORM_DEFAULTS, ...(state.platform || {}) };
 
-  // Phase 2 will compute these from the ledger.
-  const savings = 0, pledged = 0, loansOwed = 0, booster = 0, dividends = 0;
+  // My payments (only my own entries are readable by me).
+  el.innerHTML = `<div class="text-muted">Loading your account…</div>`;
+  let entries = [];
+  try {
+    const snap = await getDocs(query(collection(db, "groups", g.id, "entries"), where("memberId", "==", auth.currentUser.uid)));
+    entries = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.recordedAt?.seconds || 0) - (a.recordedAt?.seconds || 0));
+  } catch (err) {
+    el.innerHTML = `<div class="alert alert-danger">${esc(niceError(err))}</div>`;
+    return;
+  }
+  const verified = entries.filter(e => e.status === "verified");
+  const sum = t => verified.filter(e => e.type === t).reduce((x, e) => x + e.amount, 0);
+  const savings = sum("savings"), booster = sum("booster"), finesPaid = sum("fine");
+  const waiting = entries.filter(e => e.status === "pending").reduce((x, e) => x + e.amount, 0);
+
+  // Loans, guarantees and dividends arrive in the next phases.
+  const pledged = 0, loansOwed = 0, dividends = 0;
+  const feeStatus = m.feeStatus || "pending";
   const eligible = savings - pledged;
   const limit = Math.max(0, eligible * s.borrowingMultiplier - loansOwed);
 
@@ -39,11 +58,19 @@ export function renderMember(el, state, ctx) {
   </div>
 
   <div class="row g-3 mb-4">
-    ${statCard("My total savings", kes(savings), "confirmed", true)}
+    ${statCard("My total savings", kes(savings), waiting ? `+ ${kes(waiting)} waiting for verification` : "verified", true)}
     ${statCard("Borrowing limit", kes(limit), `${s.borrowingMultiplier}× eligible savings`)}
     ${statCard("Loans owed", kes(loansOwed))}
     ${statCard("Dividends earned", kes(dividends))}
   </div>
+
+  ${feeStatus !== "paid" ? `<div class="alert alert-warning small">
+    <strong>Registration fee pending: ${kes(m.registrationFee ?? P.registrationFee)}.</strong>
+    Pay by M-Pesa${P.paybill ? ` to paybill/till <strong>${esc(P.paybill)}</strong>` : " to the office"}, account <strong>${esc(m.memberNumber)}</strong>.
+    Your member ID card is issued once the office confirms it.</div>` : `
+    <div class="alert alert-success small d-flex justify-content-between align-items-center">
+      <span>Registration fee paid. Your member ID card is ready.</span>
+      <a class="btn btn-sm btn-success" href="#/card">View my ID card</a></div>`}
 
   <div class="row g-3">
     <div class="col-lg-6">
@@ -60,6 +87,7 @@ export function renderMember(el, state, ctx) {
           <div class="d-flex justify-content-between"><span>Eligible savings</span><strong>${kes(eligible)}</strong></div>
           <div class="d-flex justify-content-between"><span>Pledged as guarantees</span><strong>${kes(pledged)}</strong></div>
           ${s.boosterEnabled ? `<div class="d-flex justify-content-between"><span>Booster fund</span><strong>${kes(booster)}</strong></div>` : ""}
+          <div class="d-flex justify-content-between"><span>Fines paid</span><strong>${kes(finesPaid)}</strong></div>
           <div class="d-flex justify-content-between"><span>Joined</span><strong>${fmtDate(m.joinedAt)}</strong></div>
         </div>
       </div></div>
@@ -81,17 +109,27 @@ export function renderMember(el, state, ctx) {
     </div>
 
     <div class="col-12">
-      <div class="card"><div class="card-body">
-        <h5>Coming next</h5>
-        <p class="small text-muted mb-2">These parts of your account switch on in the next build phases:</p>
-        <div class="row small">
-          <div class="col-md-4">• Payment log and receipts<br>• Savings history and statements</div>
-          <div class="col-md-4">• Apply for a loan, see your queue position<br>• Guarantee requests</div>
-          <div class="col-md-4">• Borrowing log and repayment schedule<br>• Dividend and booster log</div>
-        </div>
+      <div class="card"><div class="card-body p-0">
+        <div class="px-3 pt-3 d-flex justify-content-between"><h5>My payment log</h5>
+          <button class="btn btn-sm btn-outline-secondary" id="btn-print">Print statement</button></div>
+        <div class="table-responsive"><table class="table mb-0 small">
+          <thead class="table-light"><tr><th>Date</th><th>Type</th><th class="text-end">Amount</th><th>Paid by</th><th>Status</th></tr></thead>
+          <tbody>${entries.length ? entries.map(e => `<tr>
+            <td>${fmtDate(e.recordedAt)}</td>
+            <td>${esc(ENTRY_TYPES[e.type] || e.type)}${e.note ? `<div class="text-muted">${esc(e.note)}</div>` : ""}</td>
+            <td class="text-end">${kes(e.amount)}</td>
+            <td>${esc(PAY_METHODS[e.method] || e.method)}${e.ref ? `<div class="text-muted">${esc(e.ref)}</div>` : ""}</td>
+            <td>${statusBadge(e.status)}${e.rejectReason ? `<div class="text-muted">${esc(e.rejectReason)}</div>` : ""}</td>
+          </tr>`).join("") : `<tr><td colspan="5" class="text-center text-muted py-4">No payments yet.</td></tr>`}</tbody>
+        </table></div>
       </div></div>
     </div>
+
+    <div class="col-12"><p class="small text-muted mb-0">Coming next: apply for loans and see your queue position,
+      guarantee requests, repayment schedules, and dividend and booster payouts.</p></div>
   </div>`;
+
+  el.querySelector("#btn-print").onclick = () => window.print();
 
   // Save monthly commitment
   el.querySelector("#target-form").addEventListener("submit", async e => {

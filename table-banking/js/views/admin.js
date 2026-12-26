@@ -1,13 +1,13 @@
 // Super Admin: see every group, create groups (with their lead), suspend or reactivate.
 // The Super Admin manages the platform only; there is no way here to touch group money.
 import {
-  auth, db, doc, collection, getDocs, query, where, orderBy, writeBatch, updateDoc, serverTimestamp
+  auth, db, doc, getDoc, setDoc, collection, getDocs, query, where, orderBy, writeBatch, updateDoc, serverTimestamp
 } from "../firebase.js";
 import {
   esc, normEmail, isEmail, normPhone, isPhone, memberNumber, fmtDate, niceError, setBusy, toast,
   statCard, roleBadges
 } from "../util.js";
-import { DEFAULT_SETTINGS } from "../defaults.js";
+import { DEFAULT_SETTINGS, PLATFORM_DEFAULTS } from "../defaults.js";
 
 export async function renderAdmin(el, state, ctx) {
   el.innerHTML = `<div class="text-muted">Loading groups…</div>`;
@@ -26,7 +26,8 @@ export async function renderAdmin(el, state, ctx) {
   el.innerHTML = `
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <div><h3 class="mb-0">All groups</h3><div class="text-muted small">Super Admin</div></div>
-    <button class="btn btn-primary" id="btn-new">+ New group</button>
+    <div class="d-flex gap-2"><a class="btn btn-outline-primary" href="#/fees">Fees &amp; payments</a>
+    <button class="btn btn-primary" id="btn-new">+ New group</button></div>
   </div>
 
   <div class="row g-3 mb-4">
@@ -122,6 +123,11 @@ export async function renderAdmin(el, state, ctx) {
     const button = form.querySelector("button[type=submit]");
     setBusy(button, true, "Creating…");
     try {
+      // Fee settings must exist before any invite (the rules check the invite's fee against them).
+      const pRef = doc(db, "platform", "settings");
+      let platform = (await getDoc(pRef)).data();
+      if (!platform) { platform = { ...PLATFORM_DEFAULTS }; await setDoc(pRef, platform); }
+
       const groupRef = doc(collection(db, "groups"));
       const batch = writeBatch(db);
       batch.set(groupRef, {
@@ -147,7 +153,8 @@ export async function renderAdmin(el, state, ctx) {
         memberNumber: memberNumber(code, 1),
         memberSeq: 1,
         invitedBy: auth.currentUser.uid,
-        createdAt: serverTimestamp()
+        createdAt: serverTimestamp(),
+        registrationFee: platform.registrationFee
       });
       await batch.commit();
       toast(`Group created. Tell ${leadName} to sign up with ${leadEmail}.`);

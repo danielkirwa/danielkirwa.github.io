@@ -31,3 +31,24 @@ body { background: #f6f7f9; }
   .stat-card .value { font-size: 1.25rem; }
   .navbar-brand { font-size: 1rem; }
 }
+
+/* ---- member ID card (85.6 x 54 mm) ---- */
+.id-card { width: 85.6mm; height: 54mm; border-radius: 3mm; overflow: hidden; background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15); font-size: 2.6mm; display: flex; flex-direction: column; }
+.id-card-head { background: var(--tb-green); color: #fff; padding: 2mm 3.5mm; display: flex;
+  justify-content: space-between; align-items: baseline; }
+.id-card-body { display: flex; gap: 3mm; padding: 3mm 3.5mm; flex: 1; align-items: center; }
+.id-photo { width: 18mm; height: 22mm; border-radius: 1.5mm; background: var(--tb-green-soft); color: var(--tb-green);
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 6mm; flex-shrink: 0; }
+.id-name { font-weight: 700; font-size: 3.4mm; margin-bottom: 1mm; line-height: 1.15; }
+.id-row { line-height: 1.45; }
+.id-row span { color: #6c757d; display: inline-block; width: 15mm; }
+.id-qr { width: 16mm; height: 16mm; flex-shrink: 0; }
+.id-qr svg { width: 100%; height: 100%; }
+
+@media print {
+  .navbar, .no-print, .toast-container, button { display: none !important; }
+  body { background: #fff; }
+  main.container { padding: 0 !important; }
+  .id-card { box-shadow: none; border: 0.2mm solid #999; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

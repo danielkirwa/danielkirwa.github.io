@@ -28,7 +28,9 @@ export const DEFAULT_SETTINGS = {
   boosterPayout: "year_end",
   boosterLending: "short_term",
 
-  latePenaltyPercentage: 5,         // % of overdue amount per month
+  latePenaltyPercentage: 5,         // % of overdue amount, charged at each monthly meeting
+  committeeApprovalsNeeded: 2,      // committee approvals before a loan joins the queue
+  guarantorAlertDays: 30,           // tell the guarantor once a loan is this many days overdue
   defaultRecoveryMonths: 3,
 
   cycleStart: ""                    // "YYYY-MM": first month of the savings year (booster months count from here)
@@ -49,7 +51,9 @@ export const SETTINGS_FIELDS = [
   { key: "longTermPoolCapPercentage", label: "Max share of cash in long-term loans (%)", type: "number", min: 0, max: 100, step: 5 },
   { key: "maxSingleLoanPercentage", label: "Max single loan (% of lendable cash)", type: "number", min: 1, max: 100, step: 1 },
   { key: "lendingPercentage", label: "Share of savings that can be lent (%)", type: "number", min: 0, max: 100, step: 5 },
-  { key: "latePenaltyPercentage", label: "Late penalty (% of overdue per month)", type: "number", min: 0, max: 20, step: 0.5 },
+  { key: "latePenaltyPercentage", label: "Late penalty (% of overdue, each monthly meeting)", type: "number", min: 0, max: 20, step: 0.5 },
+  { key: "committeeApprovalsNeeded", label: "Committee approvals needed per loan", type: "number", min: 1, max: 5, step: 1 },
+  { key: "guarantorAlertDays", label: "Alert the guarantor after (days overdue)", type: "number", min: 1, max: 120, step: 1 },
 
   { section: "Profit and dividends" },
   { key: "reservePercentage", label: "Reserve kept from net profit (%)", type: "number", min: 0, max: 100, step: 5 },

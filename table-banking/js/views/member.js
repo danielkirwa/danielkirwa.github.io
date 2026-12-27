@@ -3,6 +3,8 @@
 import { auth, db, doc, updateDoc, collection, getDocs, query, where } from "../firebase.js";
 import { esc, kes, niceError, setBusy, toast, statCard, roleBadges, fmtDate, statusBadge } from "../util.js";
 import { ENTRY_TYPES, PAY_METHODS, PLATFORM_DEFAULTS } from "../defaults.js";
+import { settingsOf, borrowingLimit } from "../loans.js";
+import { loadMyLending } from "./loans.js";
 
 // Flat-interest loan maths, matching the guide. Amounts in whole shillings.
 export function loanQuote(principal, type, s) {
@@ -26,13 +28,14 @@ export function loanQuote(principal, type, s) {
 export async function renderMember(el, state, ctx) {
   const g = state.group;
   const m = state.member;
-  const s = g.settings;
+  const s = settingsOf(g);
   const P = { ...PLATFORM_DEFAULTS, ...(state.platform || {}) };
 
   // My payments (only my own entries are readable by me).
   el.innerHTML = `<div class="text-muted">Loading your account…</div>`;
-  let entries = [];
+  let entries = [], lending;
   try {
+    lending = await loadMyLending(g.id, auth.currentUser.uid);
     const snap = await getDocs(query(collection(db, "groups", g.id, "entries"), where("memberId", "==", auth.currentUser.uid)));
     entries = snap.docs.map(d => ({ id: d.id, ...d.data() }))
       .sort((a, b) => (b.recordedAt?.seconds || 0) - (a.recordedAt?.seconds || 0));
@@ -45,11 +48,15 @@ export async function renderMember(el, state, ctx) {
   const savings = sum("savings"), booster = sum("booster"), finesPaid = sum("fine");
   const waiting = entries.filter(e => e.status === "pending").reduce((x, e) => x + e.amount, 0);
 
-  // Loans, guarantees and dividends arrive in the next phases.
-  const pledged = 0, loansOwed = 0, dividends = 0;
+  // Dividends arrive in the next phase.
+  const pledged = lending.pledged, loansOwed = lending.owed, dividends = 0;
+  const lim = borrowingLimit({ savings, pledged, owed: loansOwed }, s, g.summary, "short");
+  const overdueLoans = lending.loans.filter(l => l.status === "active" && l.position.overdue > 0);
+  const guarantorAlerts = lending.guarantees.filter(l => l.status === "active" && (l.summary?.daysOverdue || 0) >= s.guarantorAlertDays);
+  const guaranteeRequests = lending.guarantees.filter(l => l.status === "pending_guarantor");
   const feeStatus = m.feeStatus || "pending";
-  const eligible = savings - pledged;
-  const limit = Math.max(0, eligible * s.borrowingMultiplier - loansOwed);
+  const eligible = lim.eligible;
+  const limit = lim.limit;
 
   el.innerHTML = `
   <div class="mb-3">
@@ -63,6 +70,14 @@ export async function renderMember(el, state, ctx) {
     ${statCard("Loans owed", kes(loansOwed))}
     ${statCard("Dividends earned", kes(dividends))}
   </div>
+
+  ${overdueLoans.map(l => `<div class="alert alert-danger small">Your loan of ${kes(l.amount)} is <strong>${l.position.daysOverdue} days late</strong>
+    with ${kes(l.position.overdue)} overdue. A ${s.latePenaltyPercentage}% penalty is added at every meeting until it is paid.
+    <a href="#/loans">See my loans</a></div>`).join("")}
+  ${guaranteeRequests.length ? `<div class="alert alert-warning small">${guaranteeRequests.length} guarantee request${guaranteeRequests.length > 1 ? "s" : ""} waiting for you.
+    <a href="#/loans">Answer now</a></div>` : ""}
+  ${guarantorAlerts.map(l => `<div class="alert alert-danger small">A loan you guaranteed (${esc(l.memberName)}) is
+    ${l.summary.daysOverdue} days overdue. <a href="#/loans">Details</a></div>`).join("")}
 
   ${feeStatus !== "paid" ? `<div class="alert alert-warning small">
     <strong>Registration fee pending: ${kes(m.registrationFee ?? P.registrationFee)}.</strong>

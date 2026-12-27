@@ -21,10 +21,24 @@ export function renderSettings(el, state, ctx) {
       <div class="col-md-6"><label class="form-label small">${esc(f.label)}</label>
         <select class="form-select" name="${f.key}" ${dis}>${f.options.map(([val, lab]) =>
           `<option value="${esc(val)}" ${v === val ? "selected" : ""}>${esc(lab)}</option>`).join("")}</select></div>`;
-    if (f.type === "month") return `
+    if (f.type === "month") {
+      // Two dropdowns instead of <input type="month">, which Firefox and Safari desktop don't support.
+      const [vy, vm] = (v || "").split("-");
+      const months = ["January", "February", "March", "April", "May", "June", "July", "August",
+        "September", "October", "November", "December"];
+      const thisYear = new Date().getFullYear();
+      const years = [thisYear - 2, thisYear - 1, thisYear, thisYear + 1, thisYear + 2];
+      return `
       <div class="col-md-6"><label class="form-label small">${esc(f.label)}</label>
-        <input class="form-control" type="month" name="${f.key}" value="${esc(v || "")}" ${dis}>
+        <div class="d-flex gap-2">
+          <select class="form-select" name="${f.key}_m" ${dis}><option value="">Month…</option>
+            ${months.map((name, i) => { const mm = String(i + 1).padStart(2, "0");
+              return `<option value="${mm}" ${vm === mm ? "selected" : ""}>${name}</option>`; }).join("")}</select>
+          <select class="form-select" name="${f.key}_y" ${dis}><option value="">Year…</option>
+            ${years.map(y => `<option value="${y}" ${vy === String(y) ? "selected" : ""}>${y}</option>`).join("")}</select>
+        </div>
         <div class="form-text">Booster contributions are allowed in the first months counted from here.</div></div>`;
+    }
     const pairNote = f.pair ? `<div class="form-text">Participation share = 100 − this (now ${100 - v}%).</div>` : "";
     return `
       <div class="col-md-6"><label class="form-label small">${esc(f.label)}</label>
@@ -68,8 +82,9 @@ export function renderSettings(el, state, ctx) {
       if (f.type === "checkbox") next[f.key] = input.checked;
       else if (f.type === "select") next[f.key] = input.value;
       else if (f.type === "month") {
-        if (input.value && !/^\d{4}-\d{2}$/.test(input.value)) { errEl.textContent = "Pick a month."; return; }
-        next[f.key] = input.value;
+        const m = form.elements[f.key + "_m"].value, y = form.elements[f.key + "_y"].value;
+        if ((m && !y) || (!m && y)) { errEl.textContent = "Choose both the month and the year the savings year starts."; return; }
+        next[f.key] = m && y ? `${y}-${m}` : "";
       }
       else {
         const n = Number(input.value);

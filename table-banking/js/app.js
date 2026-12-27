@@ -14,6 +14,8 @@ import { renderMeetings } from "./views/meetings.js";
 import { renderMeeting } from "./views/meeting.js";
 import { renderFees } from "./views/fees.js";
 import { renderCard } from "./views/card.js";
+import { renderLoans } from "./views/loans.js";
+import { renderLending } from "./views/lending.js";
 
 const appEl = document.getElementById("app");
 const navLinks = document.getElementById("nav-links");
@@ -128,6 +130,10 @@ function render() {
   switch (route) {
     case "/meetings":
       return isOfficial() ? renderMeetings(appEl, state, ctx) : go(defaultRoute());
+    case "/loans":
+      return state.member ? renderLoans(appEl, state, ctx) : go(defaultRoute());
+    case "/lending":
+      return isOfficial() ? renderLending(appEl, state, ctx) : go(defaultRoute());
     case "/fees":
       return state.isAdmin ? renderFees(appEl, state, ctx) : go(defaultRoute());
     case "/admin":
@@ -160,8 +166,8 @@ function renderNav() {
 
   let links = "";
   if (state.isAdmin) links += link("/admin", "All groups") + link("/fees", "Fees");
-  if (isOfficial()) links += link("/group", "My group") + link("/meetings", "Meetings");
-  if (state.member) links += link("/me", "My account");
+  if (isOfficial()) links += link("/group", "My group") + link("/meetings", "Meetings") + link("/lending", "Lending");
+  if (state.member) links += link("/me", "My account") + link("/loans", "My loans");
   if (state.group) links += link("/settings", "Rules");
   navLinks.innerHTML = links;
 

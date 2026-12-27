@@ -1,8 +1,57 @@
-# Table Banking App: Phase 1 + 2 (Foundation, meetings and fees)
+# Table Banking App: Phases 1–3 (foundation, meetings and fees, loans)
 
 A member-owned table banking web app for small business groups. Plain HTML + JavaScript +
 Firebase (Authentication and Cloud Firestore). There is no build step, so it runs on GitHub Pages
 during development and can move to Firebase Hosting later without code changes.
+
+## Upgrading to Phase 3 (loans)
+1. Replace all files in your GitHub repo (keep your own `js/firebase-config.js`).
+2. Firestore > **Rules**: paste the new `firestore.rules` and **Publish**. Loans are blocked until you do.
+3. As group lead, open **Rules** and check the new loan settings: committee approvals needed (2),
+   alert guarantor after (30 days), late penalty (5%), largest single loan (25%), long-term cap (40%).
+   For a small test group, raise **Max single loan** and **Share of savings that can be lent** so test loans fit.
+4. Hard-refresh the page (Ctrl+Shift+R).
+
+## Recording payments at a meeting (one member at a time)
+Pick a member (dropdown or the name buttons; ✓ = savings already recorded today). One form shows
+**Savings** (pre-filled with their monthly commitment), **Booster** (with the live limit), a line for each
+active **loan**, and **Fine** with a reason. One payment method and one M-Pesa code can cover all lines.
+Save once: each line becomes its own payment for verification. If savings or booster were already
+recorded today, the box starts empty and adding more needs the "extra" tick, so double entries can't
+happen by accident. After saving, the form jumps to the next member who hasn't paid.
+
+## What Phase 3 adds: loans
+
+| Step | Who | What happens |
+| --- | --- | --- |
+| Apply | Member (**My loans**) | Picks short or long, amount, purpose and a guarantor. The app checks the limit: 3× eligible savings minus what they owe, the group's largest single loan, and (long-term) the long-term cap |
+| Guarantee | The chosen guarantor | Accepts or declines. Guarantee = the part of the loan above the borrower's own savings. Accepting holds that much of the guarantor's capacity |
+| Approve | Committee (**Lending**) | Each committee member approves once; never their own loan. After the set number of approvals (default 2) the loan joins the queue |
+| Queue | Everyone | First approved, first paid. Members see their queue position |
+| Payout | Treasurer or lead records it; a **different** official confirms | Only the first loan in the queue can be paid. If cash is short, pay part (borrower must agree): the rest stays first in the queue |
+| Repay | At meetings | Pick the member; their active loans appear with buttons for this month's payment, the overdue amount, or **Clear whole loan**. Repayments count in the 1% office fee |
+| Close meeting | Lead | Adds a **late penalty** (5% of the overdue amount) to every loan still overdue, updates each loan's balance, closes loans fully paid, refreshes members' limits and queue positions |
+
+Rules decided for this group:
+- Interest is flat and always charged in full. Clearing a loan early is allowed (pay everything left at once), but it does not reduce the interest.
+- Payments cover the schedule first; penalties are added to the balance and must be paid before the loan closes.
+- The guarantor sees an alert on their dashboard once the loan is 30 days overdue.
+- Every loan setting (rates, months, caps, penalty, approvals) is adjustable in **Rules**. Changes apply to new loans only.
+
+## Phase 3 test plan (use your Santorini group)
+Before starting, as Alice in **Rules**: set *Max single loan* to 100% and *Share of savings that can be lent* to 100%, save.
+1. **Member one** > My loans: apply short-term KSh 1,500, guarantor Member two. *Expected:* "Waiting for guarantor".
+2. **Member two** > My loans: accept the guarantee (dashboard also shows the request).
+3. **Committee One** > Lending: approve. **Committee Two**: approve. *Expected:* loan moves to the queue.
+4. Committee One tries to approve Committee One's own loan (apply one as Committee One first): no buttons.
+5. **Pesa** > Lending: record payout KSh 1,000 only, tick "borrower agreed". *Expected:* payout waiting for confirmation.
+6. **Alice** confirms. *Expected:* active loan KSh 1,000 (repay 1,100) and a new queued loan of KSh 500 first in the queue.
+7. Pesa tries to confirm his own payout: no button.
+8. Open a meeting. Pick Member one, press **Clear whole loan** (KSh 1,100) on the loan line, add savings, save. Verify both, close.
+   *Expected:* loan shows Repaid; office fee includes the 1,100.
+9. Late penalty: in Firestore console, edit an active loan's `disbursedDate` to two months ago, then open and close a meeting
+   without paying. *Expected:* close message lists a 5% penalty; borrower sees "days late"; after 30 days overdue the guarantor sees an alert.
+10. A member tries to borrow above their limit: *Expected:* error with the limit shown.
 
 ## Upgrading from Phase 1 (do these in order)
 1. Replace all the files in your GitHub repo with these ones (keep your own `js/firebase-config.js`).
@@ -127,15 +176,17 @@ Key safety rules (enforced in `firestore.rules`, not just hidden buttons):
 - Group members cannot see other groups; ordinary members see only their own record.
 
 ## Known limits
-- Loans, guarantees, the loan queue and dividends are not built yet (Phase 3).
+- Dividends, booster payout and year-end share-out are not built yet (Phase 4).
+- Penalties are added once per meeting closed; opening two meetings in one month charges twice.
+- Firestore allows 20 document lookups per batch: a single meeting close can safely charge penalties on about 15 loans at once.
 - M-Pesa payments are entered by reference and checked by a person; automatic M-Pesa confirmation (Daraja) comes later.
 - Removing a member who has joined is done by marking them inactive (no delete, by design).
 - Rule changes by the lead are not yet voted on; Phase 2 adds a change log and member approval.
 - Phone-number sign-in (SMS) is not included; email is cheaper and needs no billing.
 
-## Phase 3 preview (next build)
-Loans: apply, 3x limit check, guarantor requests, committee approval, first-in-first-out queue,
-payout by two officials, repayment schedules, and repayments recorded at meetings (counted in the office fee).
+## Phase 4 preview (next build)
+Year-end: profit, 20% reserve, dividends (80% by average savings, 20% by participation points),
+booster payout (principal + earned return, capped at 50%), member exits, and printable reports.
 
 This version still runs entirely on the free Firebase plan with GitHub Pages: the security rules enforce
 the money rules. Before real money goes in at scale, move the money writes to Firebase Cloud Functions

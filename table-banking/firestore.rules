@@ -32,6 +32,18 @@ service cloud.firestore {
     function isVerifier(gid) { return isMember(gid) && myRoles(gid).hasAny(['treasurer', 'committee']); }
     function isRecorder(gid) { return isMember(gid) && myRoles(gid).hasAny(['lead', 'treasurer']); }
     function isWholeShillings(n) { return n is int && n >= 0; }
+    function loanPath(gid, lid) { return /databases/$(db)/documents/groups/$(gid)/loans/$(lid); }
+    function approvalsNeeded(gid) { return get(groupPath(gid)).data.settings.get('committeeApprovalsNeeded', 2); }
+
+    // Flat-interest terms must match the group's current rules.
+    function loanTermsOk(d, s) {
+      return d.type in ['short', 'long']
+        && d.amount is int && d.amount > 0
+        && ((d.type == 'short' && d.interestRate == s.shortTermInterest && d.months == s.shortTermMonths)
+            || (d.type == 'long' && d.interestRate == s.longTermInterest && d.months == s.longTermMonths))
+        && d.interest == math.round(d.amount * d.interestRate / 100.0)
+        && d.totalDue == d.amount + d.interest;
+    }
 
     // Office fee = 1% (platform setting) of the meeting's verified collections, capped (platform setting).
     function officeFeeOk(total, fee, pct, cap) {
@@ -134,12 +146,16 @@ service cloud.firestore {
           && !exists(meetingPath(gid, request.resource.data.openMeetingId))
           && getAfter(meetingPath(gid, request.resource.data.openMeetingId)).data.status == 'open')
 
-        // Lead: close the open meeting (closed in the same batch)
+        // Lead: close the open meeting (closed in the same batch); may refresh the money summary
         || (isLead(gid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['openMeetingId'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['openMeetingId', 'summary'])
           && request.resource.data.openMeetingId == null
           && resource.data.get('openMeetingId', null) != null
-          && getAfter(meetingPath(gid, resource.data.openMeetingId)).data.status == 'closed');
+          && getAfter(meetingPath(gid, resource.data.openMeetingId)).data.status == 'closed')
+
+        // Officials refresh the group's money summary (members read limits from it)
+        || (isOfficial(gid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['summary']));
 
       allow delete: if false;
 
@@ -201,7 +217,11 @@ service cloud.firestore {
           && get(meetingPath(gid, request.resource.data.meetingId)).data.status == 'open'
           && exists(memberPath(gid, request.resource.data.memberId))
           && request.resource.data.keys().hasOnly(['meetingId', 'memberId', 'memberName', 'memberNumber', 'type', 'amount',
-               'method', 'ref', 'note', 'status', 'recordedBy', 'recordedByName', 'recordedAt'])
+               'method', 'ref', 'note', 'status', 'recordedBy', 'recordedByName', 'recordedAt', 'loanId'])
+          && (request.resource.data.type == 'loan_repayment') == ('loanId' in request.resource.data)
+          && (request.resource.data.type != 'loan_repayment'
+              || (get(loanPath(gid, request.resource.data.loanId)).data.memberId == request.resource.data.memberId
+                  && get(loanPath(gid, request.resource.data.loanId)).data.status == 'active'))
           && request.resource.data.type in ['savings', 'booster', 'loan_repayment', 'fine']
           && request.resource.data.method in ['cash', 'mpesa', 'bank']
           && request.resource.data.amount is int && request.resource.data.amount > 0 && request.resource.data.amount <= 1000000
@@ -221,10 +241,144 @@ service cloud.firestore {
         allow delete: if false;
       }
 
+      // ---------- loans ----------
+      match /loans/{lid} {
+        allow read: if isAdmin() || isOfficial(gid)
+          || (signedIn() && (resource.data.memberId == uid() || resource.data.guarantorId == uid()));
+
+        allow create: if
+          // A member applies for themselves
+          (isMember(gid) && get(groupPath(gid)).data.status == 'active'
+            && request.resource.data.keys().hasOnly(['memberId', 'memberName', 'memberNumber', 'type', 'amount', 'interestRate',
+                 'months', 'interest', 'totalDue', 'purpose', 'guarantorId', 'guarantorName', 'guaranteeAmount', 'status',
+                 'approvals', 'approvalNames', 'createdAt'])
+            && request.resource.data.memberId == uid()
+            && request.resource.data.status == 'pending_guarantor'
+            && request.resource.data.approvals.size() == 0
+            && request.resource.data.guarantorId != uid()
+            && exists(memberPath(gid, request.resource.data.guarantorId))
+            && request.resource.data.guaranteeAmount is int
+            && request.resource.data.guaranteeAmount >= 0
+            && request.resource.data.guaranteeAmount <= request.resource.data.amount
+            && loanTermsOk(request.resource.data, get(groupPath(gid)).data.settings))
+
+          // The unpaid part of a partly paid-out loan: same terms, same queue place
+          || (isOfficial(gid) && request.resource.data.splitFrom is string
+            && get(loanPath(gid, request.resource.data.splitFrom)).data.status == 'payout_pending'
+            && getAfter(loanPath(gid, request.resource.data.splitFrom)).data.status == 'active'
+            && request.resource.data.status == 'queued'
+            && request.resource.data.amount == get(loanPath(gid, request.resource.data.splitFrom)).data.amount
+                                              - getAfter(loanPath(gid, request.resource.data.splitFrom)).data.amount
+            && request.resource.data.amount > 0
+            && request.resource.data.guaranteeAmount == get(loanPath(gid, request.resource.data.splitFrom)).data.guaranteeAmount
+                                              - getAfter(loanPath(gid, request.resource.data.splitFrom)).data.guaranteeAmount
+            && request.resource.data.memberId == get(loanPath(gid, request.resource.data.splitFrom)).data.memberId
+            && request.resource.data.guarantorId == get(loanPath(gid, request.resource.data.splitFrom)).data.guarantorId
+            && request.resource.data.type == get(loanPath(gid, request.resource.data.splitFrom)).data.type
+            && request.resource.data.interestRate == get(loanPath(gid, request.resource.data.splitFrom)).data.interestRate
+            && request.resource.data.months == get(loanPath(gid, request.resource.data.splitFrom)).data.months
+            && request.resource.data.interest == math.round(request.resource.data.amount * request.resource.data.interestRate / 100.0)
+            && request.resource.data.totalDue == request.resource.data.amount + request.resource.data.interest
+            && request.resource.data.queuedAt == get(loanPath(gid, request.resource.data.splitFrom)).data.queuedAt);
+
+        allow update: if
+          // Guarantor accepts or declines
+          (signedIn() && resource.data.guarantorId == uid() && resource.data.status == 'pending_guarantor'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'guarantorRespondedAt', 'guarantorNote'])
+            && request.resource.data.status in ['pending_committee', 'guarantor_declined'])
+
+          // Borrower cancels before payout
+          || (signedIn() && resource.data.memberId == uid()
+            && resource.data.status in ['pending_guarantor', 'pending_committee', 'queued']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelledAt'])
+            && request.resource.data.status == 'cancelled')
+
+          // A committee member approves (one approval each, never their own loan).
+          // When enough approvals are in, the loan joins the queue with a server timestamp.
+          || (hasRole(gid, 'committee') && resource.data.memberId != uid()
+            && resource.data.status == 'pending_committee'
+            && !resource.data.approvals.hasAny([uid()])
+            && request.resource.data.approvals.size() == resource.data.approvals.size() + 1
+            && request.resource.data.approvals.hasAll(resource.data.approvals)
+            && request.resource.data.approvals.hasAny([uid()])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approvals', 'approvalNames', 'status', 'queuedAt'])
+            && ((request.resource.data.approvals.size() >= approvalsNeeded(gid)
+                 && request.resource.data.status == 'queued' && request.resource.data.queuedAt == request.time)
+              || (request.resource.data.approvals.size() < approvalsNeeded(gid)
+                 && request.resource.data.status == 'pending_committee' && !('queuedAt' in request.resource.data))))
+
+          // A committee member declines (never their own loan)
+          || (hasRole(gid, 'committee') && resource.data.memberId != uid()
+            && resource.data.status == 'pending_committee'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'declineReason', 'declinedBy', 'declinedAt'])
+            && request.resource.data.status == 'declined'
+            && request.resource.data.declinedBy == uid())
+
+          // Treasurer (or lead) starts the payout of a queued loan: full or part
+          || ((hasRole(gid, 'treasurer') || isLead(gid)) && resource.data.memberId != uid()
+            && resource.data.status == 'queued'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'payout'])
+            && request.resource.data.status == 'payout_pending'
+            && request.resource.data.payout.by == uid()
+            && request.resource.data.payout.amount is int
+            && request.resource.data.payout.amount > 0
+            && request.resource.data.payout.amount <= resource.data.amount
+            && request.resource.data.payout.method in ['cash', 'mpesa', 'bank'])
+
+          // A second official confirms the payout. Amount becomes what was actually paid.
+          || (isOfficial(gid) && resource.data.memberId != uid()
+            && resource.data.status == 'payout_pending'
+            && resource.data.payout.by != uid()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'amount', 'interest', 'totalDue',
+                 'guaranteeAmount', 'disbursedDate', 'disbursedAt', 'payoutConfirmedBy', 'payoutConfirmedByName'])
+            && request.resource.data.status == 'active'
+            && request.resource.data.amount == resource.data.payout.amount
+            && request.resource.data.interest == math.round(request.resource.data.amount * resource.data.interestRate / 100.0)
+            && request.resource.data.totalDue == request.resource.data.amount + request.resource.data.interest
+            && request.resource.data.guaranteeAmount <= resource.data.guaranteeAmount
+            && request.resource.data.disbursedDate is string
+            && request.resource.data.payoutConfirmedBy == uid())
+
+          // A second official rejects the payout: back to the same place in the queue
+          || (isOfficial(gid) && resource.data.status == 'payout_pending'
+            && resource.data.payout.by != uid()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'payout', 'payoutRejectedReason'])
+            && request.resource.data.status == 'queued'
+            && !('payout' in request.resource.data))
+
+          // Officials refresh an active loan's summary at meeting close, and mark it repaid
+          || (isOfficial(gid) && resource.data.status == 'active'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['summary', 'status', 'repaidAt'])
+            && request.resource.data.status in ['active', 'repaid']);
+
+        allow delete: if false;
+      }
+
+      // ---------- late penalties: one per loan per meeting, written when the meeting closes ----------
+      match /charges/{cid} {
+        allow read: if isAdmin() || isOfficial(gid)
+          || (signedIn() && resource.data.memberId == uid());
+
+        allow create: if isLead(gid)
+          && cid == request.resource.data.meetingId + '_' + request.resource.data.loanId
+          && request.resource.data.keys().hasOnly(['loanId', 'memberId', 'meetingId', 'type', 'amount', 'overdue', 'percent', 'createdAt', 'createdBy'])
+          && request.resource.data.type == 'late_penalty'
+          && request.resource.data.amount is int && request.resource.data.amount > 0
+          && request.resource.data.createdBy == uid()
+          && get(meetingPath(gid, request.resource.data.meetingId)).data.status == 'open'
+          && getAfter(meetingPath(gid, request.resource.data.meetingId)).data.status == 'closed';
+          // No per-loan lookup here: a close batch may write many penalties, and Firestore allows
+          // only 20 document lookups per batch. Penalties can only be written while closing a meeting.
+
+        allow update, delete: if false;
+      }
+
+
       // ---------- members of a group ----------
       match /members/{memberId} {
-        // Members read their own record; officials and the Super Admin read everyone in the group.
-        allow read: if isAdmin() || (signedIn() && uid() == memberId) || isOfficial(gid);
+        // Group members see each other's names and numbers (to pick a guarantor).
+        // Savings stay private: they live in entries, which only officials and the owner can read.
+        allow read: if isAdmin() || isMember(gid);
 
         // Joining = claiming your own invite. Needs a verified email that matches the invite.
         allow create: if verified() && uid() == memberId
